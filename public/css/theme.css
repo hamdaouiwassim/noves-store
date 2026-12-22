@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Noves Engineering Store — Vehicle-Inspired Theme & Design Tokens
+   Palette derived from Noves Engineering fleet wrap:
+   Anthracite Charcoal + Volt Lime Green + Deep Solar Blue
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Brand & Accent Palette (Noves Vehicle Wrap) */
+  --color-lime-400: #8ce635;
+  --color-lime-500: #78d624;
+  --color-lime-600: #5fb812;
+  --color-lime-700: #488f0c;
+
+  --color-solar-blue-500: #1e5ec4;
+  --color-solar-blue-600: #164799;
+  --color-sun-400: #fbbf24;
+
+  --color-charcoal-950: #0e1317;
+  --color-charcoal-900: #161c22;
+  --color-charcoal-800: #212932;
+  --color-charcoal-700: #2f3a46;
+
+  /* Neutral Surface & Text (Light Mode Default) */
+  --bg-page: #f4f6f8;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #ebf0f4;
+  --bg-header: rgba(22, 28, 34, 0.94);
+  --bg-hero: linear-gradient(128deg, #0e1317 0%, #192129 52%, #13366d 100%);
+
+  --text-primary: #141a20;
+  --text-secondary: #43505e;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #dde4eb;
+  --border-strong: #c2cdd8;
+
+  /* Semantic Tokens */
+  --accent-primary: var(--color-lime-500);
+  --accent-primary-hover: var(--color-lime-600);
+  --accent-primary-text: #0b120d;
+  --accent-soft: rgba(120, 214, 36, 0.14);
+
+  --status-success: #488f0c;
+  --status-success-soft: rgba(120, 214, 36, 0.16);
+  --status-blue: var(--color-solar-blue-500);
+  --status-blue-soft: rgba(30, 94, 196, 0.12);
+  --status-danger: #dc2626;
+
+  /* Typography */
+  --font-sans: "Cairo", "Tajawal", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout & Spacing */
+  --container-max: 1280px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 3px rgba(14, 19, 23, 0.06);
+  --shadow-md: 0 10px 28px -6px rgba(14, 19, 23, 0.1), 0 2px 6px -1px rgba(14, 19, 23, 0.04);
+  --shadow-lg: 0 24px 48px -12px rgba(14, 19, 23, 0.22);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+}
+
+/* Dark Theme Overrides (Anthracite Charcoal) */
+:root[data-theme="dark"] {
+  --bg-page: #0d1216;
+  --bg-surface: #161d24;
+  --bg-surface-alt: #202a34;
+  --bg-header: rgba(13, 18, 22, 0.94);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --border-subtle: #242f3a;
+  --border-strong: #364554;
+
+  --accent-soft: rgba(120, 214, 36, 0.16);
+  --status-success: #8ce635;
+  --status-success-soft: rgba(140, 230, 53, 0.15);
+  --status-blue: #60a5fa;
+  --status-blue-soft: rgba(96, 165, 250, 0.15);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 28px -4px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.55;
+  transition: background-color var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out);
+}
+
+main {
+  flex: 1;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: var(--space-6);
+  }
+}
