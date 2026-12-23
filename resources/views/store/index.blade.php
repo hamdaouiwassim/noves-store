@@ -147,11 +147,12 @@
               <div class="product-footer">
                 <div class="price-block">
                   <span class="price-current">
-                    {{ number_format($item->effectivePrice(), 0, '.', ' ') }} {{ __('store.currency') }}
-                    @if($item->isOnPromo())
-                      <del class="price-old">{{ number_format($item->price, 0, '.', ' ') }} {{ __('store.currency') }}</del>
-                    @endif
+                    <bdi dir="ltr">{{ number_format($item->effectivePrice(), 0, '.', ' ') }}</bdi>
+                    <span>{{ __('store.currency') }}</span>
                   </span>
+                  @if($item->isOnPromo())
+                    <del class="price-old"><bdi dir="ltr">{{ number_format($item->price, 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></del>
+                  @endif
                   <span class="price-unit">{{ $item->localized_unit }}</span>
                 </div>
                 <div class="card-actions">
@@ -334,11 +335,12 @@
                     <div class="product-footer">
                       <div class="price-block">
                         <span class="price-current">
-                          {{ number_format($product->effectivePrice(), 0, '.', ' ') }} {{ __('store.currency') }}
-                          @if($product->isOnPromo())
-                            <del class="price-old">{{ number_format($product->price, 0, '.', ' ') }} {{ __('store.currency') }}</del>
-                          @endif
+                          <bdi dir="ltr">{{ number_format($product->effectivePrice(), 0, '.', ' ') }}</bdi>
+                          <span>{{ __('store.currency') }}</span>
                         </span>
+                        @if($product->isOnPromo())
+                          <del class="price-old"><bdi dir="ltr">{{ number_format($product->price, 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></del>
+                        @endif
                         <span class="price-unit">{{ $product->localized_unit }}</span>
                       </div>
                       <div class="card-actions">

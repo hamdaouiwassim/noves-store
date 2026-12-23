@@ -95,6 +95,13 @@
       @endif
 
       @yield('content')
+
+      <footer style="margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); font-size: 0.82rem; color: var(--text-muted); text-align: center;">
+        © {{ date('Y') }} Noves Store · Made with <span aria-label="love" style="color: #ef4444;">♥</span> by
+        <a href="https://www.facebook.com/hamdouiwassim" target="_blank" rel="noopener noreferrer" style="color: var(--accent-primary-hover); font-weight: 600; text-decoration: underline;">
+          Wassim Hamdaoui
+        </a>
+      </footer>
     </div>
   </div>
 

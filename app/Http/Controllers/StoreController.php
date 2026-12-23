@@ -92,9 +92,12 @@ class StoreController extends Controller
     {
         $product->load(['category', 'subcategory']);
         $categories = Category::whereNull('parent_id')
+            ->with(['children' => fn ($q) => $q->withCount('products')->orderBy('sort_order')])
             ->withCount('products')
             ->orderBy('sort_order')
             ->get();
+
+        $promoCount = Product::whereNotNull('promo_price')->whereColumn('promo_price', '<', 'price')->count();
 
         $related = Product::with('category')
             ->where('category_id', $product->category_id)
@@ -111,7 +114,7 @@ class StoreController extends Controller
             $related = $related->concat($extras);
         }
 
-        return view('store.product', compact('product', 'related', 'categories'));
+        return view('store.product', compact('product', 'related', 'categories', 'promoCount'));
     }
 
     public function downloadDocument(Product $product): BinaryFileResponse

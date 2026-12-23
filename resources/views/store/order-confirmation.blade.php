@@ -26,7 +26,7 @@
             @endforeach
           </div>
           <div style="padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);">
-            <strong>{{ __('store.total') }}:</strong> {{ number_format($order->total, 0, '.', ' ') }} {{ __('store.currency') }}
+            <strong>{{ __('store.total') }}:</strong> <bdi dir="ltr">{{ number_format($order->total, 0, '.', ' ') }}</bdi> {{ __('store.currency') }}
           </div>
         </div>
 

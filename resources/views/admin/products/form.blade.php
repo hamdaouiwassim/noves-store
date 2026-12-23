@@ -107,20 +107,33 @@
         </div>
       </div>
 
-      <div class="form-row-2">
-        <div class="field-group">
-          <label for="image_file">رفع صورة جديدة (JPG/PNG)</label>
-          <input id="image_file" name="image_file" type="file" accept="image/*" class="input-control" />
-        </div>
-        <div class="field-group">
-          <label for="image_path">أو مسار صورة حالي</label>
-          <input id="image_path" name="image_path" type="text" value="{{ old('image_path', $product->image) }}" class="input-control" />
+      <div class="field-group">
+        <label for="image_file">صورة المنتج (JPG/PNG — اسحب وأفلت أو انقر للاختيار)</label>
+        <input id="image_file" name="image_file" type="file" accept="image/*" hidden />
+        <div id="image-dropzone" class="dropzone noves-dropzone">
+          <div class="dz-message" data-dz-message>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>اسحب وأفلت صورة المنتج هنا أو انقر للاختيار</span>
+            <small>JPG, PNG, WEBP — حد أقصى 4MB</small>
+          </div>
         </div>
       </div>
 
       <div class="field-group">
+        <label for="image_path">أو مسار صورة حالي</label>
+        <input id="image_path" name="image_path" type="text" value="{{ old('image_path', $product->image) }}" class="input-control" />
+      </div>
+
+      <div class="field-group">
         <label for="document_file">ملف البطاقة التقنية / الوثيقة التفصيلية (PDF اختياري، حد أقصى 10MB)</label>
-        <input id="document_file" name="document_file" type="file" accept="application/pdf,.pdf" class="input-control" />
+        <input id="document_file" name="document_file" type="file" accept="application/pdf,.pdf" hidden />
+        <div id="pdf-dropzone" class="dropzone noves-dropzone">
+          <div class="dz-message" data-dz-message>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            <span>اسحب وأفلت ملف PDF هنا أو انقر للاختيار</span>
+            <small>ملف PDF فقط — حد أقصى 10MB</small>
+          </div>
+        </div>
         @if($product->document_path)
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 0.4rem; font-size: 0.85rem;">
             <a href="{{ route('store.product.document', $product) }}" style="color: var(--accent-primary-hover); text-decoration: underline; display: inline-flex; align-items: center; gap: 0.35rem;">
@@ -375,6 +388,114 @@
     });
 
     updatePreview();
+  })();
+</script>
+<link rel="stylesheet" href="{{ asset('vendor/dropzone/dropzone.min.css') }}" />
+<style>
+  .noves-dropzone {
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-page);
+    min-height: 120px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    transition: border-color 150ms, background-color 150ms;
+    cursor: pointer;
+  }
+  .noves-dropzone:hover,
+  .noves-dropzone.dz-drag-hover {
+    border-color: var(--accent-primary-hover);
+    background: var(--accent-soft);
+  }
+  .noves-dropzone .dz-message {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .noves-dropzone .dz-message svg {
+    color: var(--accent-primary-hover);
+  }
+  .noves-dropzone .dz-message small {
+    font-size: 0.76rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .noves-dropzone .dz-preview .dz-progress {
+    display: none;
+  }
+</style>
+<script src="{{ asset('vendor/dropzone/dropzone.min.js') }}"></script>
+<script>
+  (() => {
+    if (typeof Dropzone === 'undefined') return;
+    Dropzone.autoDiscover = false;
+
+    const bindDropzoneToInput = (selector, inputId, options) => {
+      const el = document.querySelector(selector);
+      const input = document.getElementById(inputId);
+      if (!el || !input) return;
+
+      const dz = new Dropzone(el, {
+        url: '#upload',
+        autoProcessQueue: false,
+        maxFiles: 1,
+        addRemoveLinks: true,
+        dictRemoveFile: 'إزالة',
+        dictCancelUpload: 'إلغاء',
+        dictMaxFilesExceeded: 'يمكنك رفع ملف واحد فقط.',
+        ...options,
+      });
+
+      dz.on('addedfile', (file) => {
+        if (dz.files.length > 1) {
+          dz.removeFile(dz.files[0]);
+        }
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      dz.on('removedfile', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    };
+
+    bindDropzoneToInput('#image-dropzone', 'image_file', {
+      acceptedFiles: 'image/*',
+      maxFilesize: 4,
+      dictInvalidFileType: 'يرجى اختيار ملف صورة صالح.',
+      dictFileTooBig: 'حجم الصورة يتجاوز الحد المسموح (4MB).',
+    });
+
+    bindDropzoneToInput('#pdf-dropzone', 'document_file', {
+      acceptedFiles: 'application/pdf,.pdf',
+      maxFilesize: 10,
+      dictInvalidFileType: 'يرجى اختيار ملف PDF فقط.',
+      dictFileTooBig: 'حجم الملف يتجاوز الحد المسموح (10MB).',
+    });
+
+    const elImgFile = document.getElementById('image_file');
+    const elImgPath = document.getElementById('image_path');
+    const pImg = document.getElementById('preview-img');
+    const assetBase = @json(asset(''));
+    elImgFile?.addEventListener('change', () => {
+      if (!elImgFile.files?.length && pImg && elImgPath?.value.trim()) {
+        const val = elImgPath.value.trim();
+        pImg.src = val.startsWith('http') ? val : assetBase.replace(/\/$/, '') + '/' + val.replace(/^\//, '');
+      }
+    });
   })();
 </script>
 @endpush

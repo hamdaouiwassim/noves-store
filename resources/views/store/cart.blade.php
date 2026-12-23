@@ -51,7 +51,7 @@
                     <div style="font-weight: 700; font-size: 0.96rem;">
                       <a href="{{ route('store.product', $entry['product']) }}">{{ $entry['product']->localized_name }}</a>
                     </div>
-                    <div style="font-size: 0.82rem; color: var(--text-muted);">{{ number_format($entry['unit_price'], 0, '.', ' ') }} {{ __('store.currency') }} {{ $entry['product']->localized_unit }}</div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted);"><bdi dir="ltr">{{ number_format($entry['unit_price'], 0, '.', ' ') }}</bdi> {{ __('store.currency') }} {{ $entry['product']->localized_unit }}</div>
                   </div>
                   <div style="display: flex; align-items: center; gap: 0.75rem;">
                     <form method="POST" action="{{ route('cart.update') }}" class="qty-controls">
@@ -61,7 +61,7 @@
                       <span>{{ $entry['qty'] }}</span>
                       <button type="submit" name="quantity" value="{{ $entry['qty'] + 1 }}" aria-label="+">+</button>
                     </form>
-                    <strong style="min-width: 85px; text-align: end;">{{ number_format($entry['line_total'], 0, '.', ' ') }} {{ __('store.currency') }}</strong>
+                    <strong style="min-width: 85px; text-align: end;"><bdi dir="ltr">{{ number_format($entry['line_total'], 0, '.', ' ') }}</bdi> {{ __('store.currency') }}</strong>
                     <form method="POST" action="{{ route('cart.remove') }}">
                       @csrf
                       <input type="hidden" name="product_id" value="{{ $entry['product']->id }}" />
@@ -152,15 +152,15 @@
             <div class="summary-rows">
               <div class="summary-row">
                 <span>{{ __('store.subtotal') }}</span>
-                <strong>{{ number_format($subtotal, 0, '.', ' ') }} {{ __('store.currency') }}</strong>
+                <strong><bdi dir="ltr">{{ number_format($subtotal, 0, '.', ' ') }}</bdi> {{ __('store.currency') }}</strong>
               </div>
               <div class="summary-row">
                 <span>{{ __('store.shipping') }}</span>
-                <strong>{{ ($shipping === 0 && $subtotal > 0) ? __('store.free') : number_format($shipping, 0, '.', ' ') . ' ' . __('store.currency') }}</strong>
+                <strong>@if($shipping === 0 && $subtotal > 0){{ __('store.free') }}@else<bdi dir="ltr">{{ number_format($shipping, 0, '.', ' ') }}</bdi> {{ __('store.currency') }}@endif</strong>
               </div>
               <div class="summary-row summary-total">
                 <span>{{ __('store.total') }}</span>
-                <strong>{{ number_format($total, 0, '.', ' ') }} {{ __('store.currency') }}</strong>
+                <strong><bdi dir="ltr">{{ number_format($total, 0, '.', ' ') }}</bdi> {{ __('store.currency') }}</strong>
               </div>
             </div>
             <button type="submit" form="order-form" class="btn btn-primary" style="width: 100%; margin-top: 1.25rem;" @disabled(count($items) === 0)>

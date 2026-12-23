@@ -17,7 +17,60 @@
         <strong>{{ $product->localized_name }}</strong>
       </nav>
 
-      <div class="pd-layout">
+      <div class="catalog-shell">
+        <aside class="floating-cat-sidebar" aria-label="{{ __('store.browse_by_category') }}">
+          <h3 class="sidebar-heading">{{ __('store.sections') }}</h3>
+          <nav class="sidebar-cat-list">
+            <a href="{{ route('store.index') }}#catalog" class="sidebar-cat-link">
+              <span class="sidebar-cat-left">
+                @include('partials.category-icon', ['slug' => 'all'])
+                <span>{{ __('store.all') }}</span>
+              </span>
+              <span class="sidebar-count">{{ $categories->sum('products_count') }}</span>
+            </a>
+
+            @if(($promoCount ?? 0) > 0)
+              <a href="{{ route('store.index', ['promo' => 1]) }}#catalog" class="sidebar-cat-link">
+                <span class="sidebar-cat-left">
+                  <span style="color: #dc2626; font-weight: 800;">%</span>
+                  <span>{{ __('store.promotions') }}</span>
+                </span>
+                <span class="sidebar-count">{{ $promoCount }}</span>
+              </a>
+            @endif
+
+            @foreach($categories as $cat)
+              <a href="{{ route('store.index', ['category' => $cat->slug]) }}#catalog"
+                 class="sidebar-cat-link {{ $product->category_id === $cat->id ? 'is-active' : '' }}">
+                <span class="sidebar-cat-left">
+                  @include('partials.category-icon', ['slug' => $cat->slug])
+                  <span>{{ $cat->localized_name }}</span>
+                </span>
+                <span class="sidebar-count">{{ $cat->products_count }}</span>
+              </a>
+
+              @if($cat->children->isNotEmpty() && $product->category_id === $cat->id)
+                <div class="sidebar-sublist">
+                  <a href="{{ route('store.index', ['category' => $cat->slug]) }}#catalog"
+                     class="sidebar-sublink {{ !$product->subcategory_id ? 'is-active' : '' }}">
+                    <span>{{ __('store.all') }}</span>
+                    <span>{{ $cat->products_count }}</span>
+                  </a>
+                  @foreach($cat->children as $sub)
+                    <a href="{{ route('store.index', ['category' => $cat->slug, 'sub' => $sub->slug]) }}#catalog"
+                       class="sidebar-sublink {{ $product->subcategory_id === $sub->id ? 'is-active' : '' }}">
+                      <span>{{ $sub->localized_name }}</span>
+                      <span>{{ $sub->products_count }}</span>
+                    </a>
+                  @endforeach
+                </div>
+              @endif
+            @endforeach
+          </nav>
+        </aside>
+
+        <div class="pd-main">
+          <div class="pd-layout">
         <div class="pd-media">
           <div class="product-badges">
             @if($product->isOnPromo())
@@ -53,9 +106,9 @@
           </div>
 
           <div class="pd-price-box">
-            <span class="pd-price">{{ number_format($product->effectivePrice(), 0, '.', ' ') }} {{ __('store.currency') }}</span>
+            <span class="pd-price"><bdi dir="ltr">{{ number_format($product->effectivePrice(), 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></span>
             @if($product->isOnPromo())
-              <del class="price-old" style="font-size: 1.05rem;">{{ number_format($product->price, 0, '.', ' ') }} {{ __('store.currency') }}</del>
+              <del class="price-old" style="font-size: 1.05rem;"><bdi dir="ltr">{{ number_format($product->price, 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></del>
               <span class="badge badge-promo">-{{ $product->discountPercent() }}%</span>
             @endif
             <span class="price-unit">{{ $product->localized_unit }}</span>
@@ -138,7 +191,7 @@
                   <h3 class="product-title"><a href="{{ route('store.product', $rel) }}">{{ $rel->localized_name }}</a></h3>
                   <div class="product-footer">
                     <div class="price-block">
-                      <span class="price-current">{{ number_format($rel->price, 0, '.', ' ') }} {{ __('store.currency') }}</span>
+                      <span class="price-current"><bdi dir="ltr">{{ number_format($rel->effectivePrice(), 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></span>
                       <span class="price-unit">{{ $rel->localized_unit }}</span>
                     </div>
                     <div class="card-actions">
@@ -186,6 +239,8 @@
           @endforeach
         </div>
       </section>
+        </div>
+      </div>
     </div>
   </section>
 @endsection

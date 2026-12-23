@@ -139,7 +139,12 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Noves Engineering · Noves Store.</span>
+        <span>
+          © {{ date('Y') }} Noves Store · Made with <span aria-label="love" style="color: #ef4444;">♥</span> by
+          <a href="https://www.facebook.com/hamdouiwassim" target="_blank" rel="noopener noreferrer" style="color: var(--color-lime-400); font-weight: 600; text-decoration: underline;">
+            Wassim Hamdaoui
+          </a>
+        </span>
         <span>{{ __('store.currency') }} · {{ app()->getLocale() === 'fr' ? 'Français' : 'العربية' }}</span>
       </div>
     </div>

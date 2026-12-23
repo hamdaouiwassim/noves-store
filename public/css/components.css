@@ -964,11 +964,22 @@
 }
 
 .price-old {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  white-space: nowrap;
   text-decoration: line-through;
   color: var(--text-muted);
   font-size: 0.85rem;
   font-weight: 500;
-  margin-inline-start: 0.35rem;
+}
+
+.price-current bdi,
+.price-old bdi,
+.pd-price bdi {
+  unicode-bidi: isolate;
+  direction: ltr;
+  display: inline-block;
 }
 
 .product-body {
@@ -1040,12 +1051,20 @@
 .price-block {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 0.1rem;
 }
 
 .price-current {
-  font-size: 1.25rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  white-space: nowrap;
+  font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .price-unit {
