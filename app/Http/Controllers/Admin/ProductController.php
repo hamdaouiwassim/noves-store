@@ -70,6 +70,9 @@ class ProductController extends Controller
             'badge_variant' => ['nullable', 'in:solar,eco,neutral'],
             'image_path' => ['nullable', 'string', 'max:255'],
             'image_file' => ['nullable', 'image', 'max:4096'],
+            'gallery_files' => ['nullable', 'array', 'max:10'],
+            'gallery_files.*' => ['nullable', 'image', 'max:4096'],
+            'remove_gallery' => ['nullable', 'array'],
             'document_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'short_desc_ar' => ['required', 'string'],
             'description_ar' => ['nullable', 'string'],
@@ -83,6 +86,21 @@ class ProductController extends Controller
             $filename = time() . '-' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
             $file->move(public_path('assets/products'), $filename);
             $image = 'assets/products/' . $filename;
+        }
+
+        $removeGallery = $request->input('remove_gallery', []);
+        $gallery = collect($product?->gallery_json ?? [])
+            ->reject(fn ($path) => in_array($path, $removeGallery, true))
+            ->values()
+            ->all();
+
+        if ($request->hasFile('gallery_files')) {
+            foreach ($request->file('gallery_files') as $idx => $gFile) {
+                if (!$gFile) continue;
+                $gName = time() . '-' . $idx . '-' . Str::slug(pathinfo($gFile->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $gFile->getClientOriginalExtension();
+                $gFile->move(public_path('assets/products'), $gName);
+                $gallery[] = 'assets/products/' . $gName;
+            }
         }
 
         $documentPath = $request->boolean('remove_document') ? null : $product?->document_path;
@@ -131,6 +149,7 @@ class ProductController extends Controller
             'badge_text' => ($validated['badge_text'] ?? null) ?: null,
             'badge_variant' => ($validated['badge_text'] ?? null) ? ($validated['badge_variant'] ?? 'solar') : null,
             'image' => $image,
+            'gallery_json' => array_values(array_unique($gallery)),
             'document_path' => $documentPath,
             'short_desc_ar' => $validated['short_desc_ar'],
             'description_ar' => $this->sanitizeRichText($validated['description_ar'] ?? null),

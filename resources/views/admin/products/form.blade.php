@@ -125,6 +125,30 @@
       </div>
 
       <div class="field-group">
+        <label for="gallery_files">صور إضافية للمنتج (معرض الصور — اختياري، حتى 10 صور)</label>
+        <input id="gallery_files" name="gallery_files[]" type="file" accept="image/*" multiple hidden />
+        <div id="gallery-dropzone" class="dropzone noves-dropzone">
+          <div class="dz-message" data-dz-message>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>اسحب وأفلت صور المعرض هنا أو انقر لاختيار عدة صور</span>
+            <small>JPG, PNG, WEBP — حتى 10 صور (4MB لكل صورة)</small>
+          </div>
+        </div>
+        @if(!empty($product->gallery_json))
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.65rem; margin-top: 0.75rem;">
+            @foreach($product->gallery_json as $gPath)
+              <label style="display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.4rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-page); cursor: pointer;">
+                <img src="{{ asset($gPath) }}" alt="" style="width: 100%; height: 64px; object-fit: cover; border-radius: 4px;" />
+                <span style="display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.74rem; color: var(--status-danger);">
+                  <input type="checkbox" name="remove_gallery[]" value="{{ $gPath }}" /> حذف
+                </span>
+              </label>
+            @endforeach
+          </div>
+        @endif
+      </div>
+
+      <div class="field-group">
         <label for="document_file">ملف البطاقة التقنية / الوثيقة التفصيلية (PDF اختياري، حد أقصى 10MB)</label>
         <input id="document_file" name="document_file" type="file" accept="application/pdf,.pdf" hidden />
         <div id="pdf-dropzone" class="dropzone noves-dropzone">
@@ -485,6 +509,34 @@
       dictInvalidFileType: 'يرجى اختيار ملف PDF فقط.',
       dictFileTooBig: 'حجم الملف يتجاوز الحد المسموح (10MB).',
     });
+
+    // Multi-image gallery Dropzone
+    const galleryEl = document.querySelector('#gallery-dropzone');
+    const galleryInput = document.getElementById('gallery_files');
+    if (galleryEl && galleryInput) {
+      const syncGalleryFiles = (files) => {
+        const dt = new DataTransfer();
+        files.forEach((f) => dt.items.add(f));
+        galleryInput.files = dt.files;
+      };
+
+      const gDz = new Dropzone(galleryEl, {
+        url: '#upload',
+        autoProcessQueue: false,
+        maxFiles: 10,
+        acceptedFiles: 'image/*',
+        maxFilesize: 4,
+        addRemoveLinks: true,
+        dictRemoveFile: 'إزالة',
+        dictCancelUpload: 'إلغاء',
+        dictMaxFilesExceeded: 'الحد الأقصى 10 صور.',
+        dictInvalidFileType: 'يرجى اختيار ملفات صور صالحة.',
+        dictFileTooBig: 'حجم الصورة يتجاوز الحد المسموح (4MB).',
+      });
+
+      gDz.on('addedfile', () => syncGalleryFiles(gDz.files));
+      gDz.on('removedfile', () => syncGalleryFiles(gDz.files));
+    }
 
     const elImgFile = document.getElementById('image_file');
     const elImgPath = document.getElementById('image_path');

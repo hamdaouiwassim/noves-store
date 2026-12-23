@@ -129,10 +129,10 @@
         <div>
           <h4>{{ __('store.contact_us') }}</h4>
           <ul class="footer-links">
-            @if($storeSettings['website_url'])<li>{{ $storeSettings['website_url'] }}</li>@endif
-            <li>{{ $storeSettings['email'] }}</li>
-            <li>{{ $storeSettings['phone'] }}</li>
-            @if($storeSettings['whatsapp'])<li>WhatsApp: {{ $storeSettings['whatsapp'] }}</li>@endif
+            @if($storeSettings['website_url'])<li><bdi dir="ltr" style="unicode-bidi: isolate; direction: ltr; display: inline-block;">{{ $storeSettings['website_url'] }}</bdi></li>@endif
+            <li><a href="mailto:{{ $storeSettings['email'] }}"><bdi dir="ltr" style="unicode-bidi: isolate; direction: ltr; display: inline-block;">{{ $storeSettings['email'] }}</bdi></a></li>
+            <li><a href="tel:{{ preg_replace('/\s+/', '', $storeSettings['phone']) }}"><bdi dir="ltr" style="unicode-bidi: isolate; direction: ltr; display: inline-block;">{{ $storeSettings['phone'] }}</bdi></a></li>
+            @if($storeSettings['whatsapp'])<li>WhatsApp: <bdi dir="ltr" style="unicode-bidi: isolate; direction: ltr; display: inline-block;">{{ $storeSettings['whatsapp'] }}</bdi></li>@endif
             <li>{{ $storeSettings['address'] }}</li>
             @if($storeSettings['working_hours'])<li>{{ $storeSettings['working_hours'] }}</li>@endif
           </ul>

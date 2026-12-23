@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="{{ asset('css/theme.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/components.css') }}" />
   <style>
-    .admin-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
+    .admin-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 90dvh; }
     @media (min-width: 960px) { .admin-shell { grid-template-columns: 250px minmax(0, 1fr); } }
     .admin-sidebar { background: var(--color-charcoal-950); color: #f8fafc; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
     .admin-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 0.4rem; }
@@ -16,7 +16,7 @@
     .admin-link { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.65rem 0.9rem; border-radius: var(--radius-md); color: #cbd5e1; font-weight: 600; font-size: 0.9rem; white-space: nowrap; transition: 150ms; }
     .admin-link svg { width: 18px; height: 18px; flex-shrink: 0; }
     .admin-link:hover, .admin-link.is-active { background: rgba(120, 214, 36, 0.16); color: var(--color-lime-400); }
-    .admin-main { padding: 1.25rem; background: var(--bg-page); min-width: 0; }
+    .admin-main { padding: 1.25rem; background: var(--bg-page); min-width: 0; min-height: 90dvh; display: flex; flex-direction: column; }
     @media (min-width: 768px) { .admin-main { padding: 2rem; } }
     .admin-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
     .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
@@ -96,7 +96,7 @@
 
       @yield('content')
 
-      <footer style="margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); font-size: 0.82rem; color: var(--text-muted); text-align: center;">
+      <footer style="margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); font-size: 0.82rem; color: var(--text-muted); text-align: center;">
         © {{ date('Y') }} Noves Store · Made with <span aria-label="love" style="color: #ef4444;">♥</span> by
         <a href="https://www.facebook.com/hamdouiwassim" target="_blank" rel="noopener noreferrer" style="color: var(--accent-primary-hover); font-weight: 600; text-decoration: underline;">
           Wassim Hamdaoui

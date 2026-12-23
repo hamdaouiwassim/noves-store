@@ -71,16 +71,28 @@
 
         <div class="pd-main">
           <div class="pd-layout">
-        <div class="pd-media">
-          <div class="product-badges">
-            @if($product->isOnPromo())
-              <span class="badge badge-promo">-{{ $product->discountPercent() }}%</span>
-            @endif
-            @if($product->badge_text)
-              <span class="badge badge-{{ $product->badge_variant }}">{{ $product->badge_text }}</span>
-            @endif
+        @php $galleryImages = $product->allImages(); @endphp
+        <div class="pd-gallery">
+          <div class="pd-media">
+            <div class="product-badges">
+              @if($product->isOnPromo())
+                <span class="badge badge-promo">-{{ $product->discountPercent() }}%</span>
+              @endif
+              @if($product->badge_text)
+                <span class="badge badge-{{ $product->badge_variant }}">{{ $product->badge_text }}</span>
+              @endif
+            </div>
+            <img id="pd-main-img" src="{{ asset($product->image) }}" alt="{{ $product->localized_name }}" />
           </div>
-          <img src="{{ asset($product->image) }}" alt="{{ $product->localized_name }}" />
+          @if(count($galleryImages) > 1)
+            <div class="pd-thumbs" role="list" aria-label="{{ $product->localized_name }}">
+              @foreach($galleryImages as $idx => $imgPath)
+                <button type="button" class="pd-thumb {{ $idx === 0 ? 'is-active' : '' }}" data-src="{{ asset($imgPath) }}">
+                  <img src="{{ asset($imgPath) }}" alt="" loading="lazy" />
+                </button>
+              @endforeach
+            </div>
+          @endif
         </div>
 
         <div class="pd-info">
@@ -255,6 +267,40 @@
     document.getElementById('pd-inc')?.addEventListener('click', () => {
       if (qtyInput) qtyInput.value = String(Number(qtyInput.value) + 1);
     });
+
+    const mainImg = document.getElementById('pd-main-img');
+    const mediaBox = mainImg?.closest('.pd-media');
+    const thumbs = document.querySelectorAll('.pd-thumb');
+    thumbs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (mainImg && btn.dataset.src) {
+          mainImg.src = btn.dataset.src;
+          thumbs.forEach((t) => t.classList.remove('is-active'));
+          btn.classList.add('is-active');
+        }
+      });
+    });
+
+    if (mediaBox && mainImg) {
+      const updateOrigin = (e) => {
+        const rect = mediaBox.getBoundingClientRect();
+        const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+        mainImg.style.transformOrigin = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+      };
+
+      mediaBox.addEventListener('mouseenter', (e) => {
+        mediaBox.classList.add('is-zoomed');
+        updateOrigin(e);
+      });
+
+      mediaBox.addEventListener('mousemove', updateOrigin);
+
+      mediaBox.addEventListener('mouseleave', () => {
+        mediaBox.classList.remove('is-zoomed');
+        mainImg.style.transformOrigin = 'center center';
+      });
+    }
   })();
 </script>
 @endpush

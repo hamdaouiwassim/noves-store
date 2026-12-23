@@ -21,6 +21,7 @@ class Product extends Model
         'badge_text',
         'badge_variant',
         'image',
+        'gallery_json',
         'document_path',
         'short_desc_ar',
         'short_desc_fr',
@@ -35,10 +36,19 @@ class Product extends Model
     protected function casts(): array
     {
         return [
+            'gallery_json' => 'array',
             'specs_json' => 'array',
             'details_json' => 'array',
             'is_featured' => 'boolean',
         ];
+    }
+
+    public function allImages(): array
+    {
+        return array_values(array_unique(array_filter(array_merge(
+            [$this->image],
+            $this->gallery_json ?? []
+        ))));
     }
 
     public function getRouteKeyName(): string
