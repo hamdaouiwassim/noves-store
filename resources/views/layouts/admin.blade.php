@@ -9,8 +9,13 @@
   <link rel="stylesheet" href="{{ asset('css/components.css') }}" />
   <style>
     .admin-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 90dvh; }
-    @media (min-width: 960px) { .admin-shell { grid-template-columns: 250px minmax(0, 1fr); } }
+    @media (min-width: 960px) {
+      .admin-shell { grid-template-columns: 250px minmax(0, 1fr); }
+      .admin-sidebar { position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+    }
     .admin-sidebar { background: var(--color-charcoal-950); color: #f8fafc; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .admin-sidebar-footer { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    @media (min-width: 960px) { .admin-sidebar-footer { flex-direction: column; } }
     .admin-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 0.4rem; }
     @media (min-width: 960px) { .admin-nav { flex-direction: column; overflow-x: visible; } }
     .admin-link { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.65rem 0.9rem; border-radius: var(--radius-md); color: #cbd5e1; font-weight: 600; font-size: 0.9rem; white-space: nowrap; transition: 150ms; }
@@ -34,12 +39,9 @@
   <div class="admin-shell">
     <aside class="admin-sidebar">
       <div style="display: flex; align-items: center; justify-content: space-between;">
-        <a href="{{ route('admin.dashboard') }}" style="font-weight: 800; font-size: 1.15rem; color: var(--color-lime-400);">
-          NOVES Admin
-        </a>
-        <a href="{{ route('store.index') }}" class="badge badge-neutral" style="font-size: 0.7rem; display: inline-flex; align-items: center; gap: 0.3rem;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          عرض المتجر
+        <a href="{{ route('admin.dashboard') }}" style="font-weight: 800; font-size: 1.15rem; color: var(--color-lime-400); display: inline-flex; align-items: center; gap: 0.5rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>NOVES Admin</span>
         </a>
       </div>
 
@@ -66,8 +68,12 @@
         </a>
       </nav>
 
-      <div style="margin-top: auto;">
-        <form method="POST" action="{{ route('admin.logout') }}">
+      <div class="admin-sidebar-footer">
+        <a href="{{ route('store.index') }}" class="btn btn-primary btn-sm" style="flex: 1; width: 100%;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>عرض المتجر</span>
+        </a>
+        <form method="POST" action="{{ route('admin.logout') }}" style="flex: 1; width: 100%; margin: 0;">
           @csrf
           <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
