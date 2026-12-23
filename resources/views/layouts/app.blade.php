@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="light">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -60,13 +60,6 @@
             <option value="fr" @selected(app()->getLocale() === 'fr')>Français</option>
           </select>
         </form>
-
-        <button type="button" id="theme-toggle" class="btn btn-ghost btn-icon" aria-label="Theme">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-        </button>
 
         <a href="{{ route('cart.index') }}" class="btn btn-secondary cart-trigger" aria-label="{{ __('store.cart_label') }}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -187,15 +180,7 @@
 
   <script>
     (() => {
-      const root = document.documentElement;
-      const saved = localStorage.getItem('noves_store_theme');
-      if (saved) root.setAttribute('data-theme', saved);
-
-      document.getElementById('theme-toggle')?.addEventListener('click', () => {
-        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        localStorage.setItem('noves_store_theme', next);
-      });
+      document.documentElement.setAttribute('data-theme', 'dark');
 
       const mobileBtn = document.getElementById('mobile-menu-btn');
       const mobileNav = document.getElementById('mobile-nav');
