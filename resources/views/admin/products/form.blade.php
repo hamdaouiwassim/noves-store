@@ -95,6 +95,21 @@
       </div>
 
       <div class="field-group">
+        <label for="document_file">ملف البطاقة التقنية / الوثيقة التفصيلية (PDF اختياري، حد أقصى 10MB)</label>
+        <input id="document_file" name="document_file" type="file" accept="application/pdf,.pdf" class="input-control" />
+        @if($product->document_path)
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 0.4rem; font-size: 0.85rem;">
+            <a href="{{ route('store.product.document', $product) }}" style="color: var(--accent-primary-hover); text-decoration: underline;">
+              تحميل الملف الحالي (PDF)
+            </a>
+            <label style="display: inline-flex; align-items: center; gap: 0.35rem; color: var(--status-danger);">
+              <input type="checkbox" name="remove_document" value="1" /> حذف الملف الحالي
+            </label>
+          </div>
+        @endif
+      </div>
+
+      <div class="field-group">
         <label for="short_desc_ar">الوصف المختصر (يظهر في بطاقة المنتج) *</label>
         <textarea id="short_desc_ar" name="short_desc_ar" rows="2" required class="input-control">{{ old('short_desc_ar', $product->short_desc_ar) }}</textarea>
       </div>

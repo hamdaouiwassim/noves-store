@@ -69,6 +69,7 @@ class ProductController extends Controller
             'badge_variant' => ['nullable', 'in:solar,eco,neutral'],
             'image_path' => ['nullable', 'string', 'max:255'],
             'image_file' => ['nullable', 'image', 'max:4096'],
+            'document_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'short_desc_ar' => ['required', 'string'],
             'description_ar' => ['nullable', 'string'],
             'specs_text' => ['nullable', 'string'],
@@ -81,6 +82,18 @@ class ProductController extends Controller
             $filename = time() . '-' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
             $file->move(public_path('assets/products'), $filename);
             $image = 'assets/products/' . $filename;
+        }
+
+        $documentPath = $request->boolean('remove_document') ? null : $product?->document_path;
+        if ($request->hasFile('document_file')) {
+            $doc = $request->file('document_file');
+            $docDir = public_path('assets/documents');
+            if (!is_dir($docDir)) {
+                mkdir($docDir, 0755, true);
+            }
+            $docName = time() . '-' . Str::slug(pathinfo($doc->getClientOriginalName(), PATHINFO_FILENAME)) . '.pdf';
+            $doc->move($docDir, $docName);
+            $documentPath = 'assets/documents/' . $docName;
         }
 
         $specs = collect(preg_split('/[\r\n,،]+/u', $validated['specs_text'] ?? ''))
@@ -116,6 +129,7 @@ class ProductController extends Controller
             'badge_text' => ($validated['badge_text'] ?? null) ?: null,
             'badge_variant' => ($validated['badge_text'] ?? null) ? ($validated['badge_variant'] ?? 'solar') : null,
             'image' => $image,
+            'document_path' => $documentPath,
             'short_desc_ar' => $validated['short_desc_ar'],
             'description_ar' => $this->sanitizeRichText($validated['description_ar'] ?? null),
             'specs_json' => $specs,

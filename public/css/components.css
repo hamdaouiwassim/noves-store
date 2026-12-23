@@ -1527,6 +1527,45 @@ dialog::backdrop {
   color: var(--text-muted);
 }
 
+/* sélecteur de langue & support LTR */
+.lang-select {
+  min-height: 40px;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-charcoal-700);
+  background-color: var(--color-charcoal-800);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-select:focus {
+  outline: 2px solid var(--accent-primary);
+}
+
+[dir="ltr"] .scroll-progress {
+  left: 0;
+  right: auto;
+}
+
+[dir="ltr"] dialog.cart-drawer {
+  margin: 0 0 0 auto;
+  border-right: none;
+  border-left: 1px solid var(--border-subtle);
+  transform: translateX(100%);
+}
+
+[dir="ltr"] dialog.cart-drawer[open] {
+  transform: translateX(0);
+}
+
+@media (min-width: 480px) {
+  [dir="ltr"] dialog.cart-drawer {
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  }
+}
+
 .pd-rich-desc {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);

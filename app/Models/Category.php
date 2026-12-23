@@ -8,7 +8,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    protected $fillable = ['slug', 'name_ar', 'parent_id', 'sort_order'];
+    protected $fillable = ['slug', 'name_ar', 'name_fr', 'parent_id', 'sort_order'];
+
+    public function getLocalizedNameAttribute(): string
+    {
+        return app()->getLocale() === 'fr' && $this->name_fr
+            ? $this->name_fr
+            : $this->name_ar;
+    }
 
     public function parent(): BelongsTo
     {

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>@yield('title', 'نوفيس ستور — الطاقة الشمسية، الأنظمة الأمنية، المنزل الذكي والشبكات')</title>
-  <meta name="description" content="المتجر الرسمي لشركة Noves Electric في تونس بالدينار التونسي." />
+  <title>@yield('title', __('store.site_title'))</title>
+  <meta name="description" content="{{ __('store.hero_desc') }}" />
   <link rel="stylesheet" href="{{ asset('css/theme.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/components.css') }}" />
 </head>
 <body>
   <div class="announcement-bar">
-    <strong>المتجر الرسمي Noves Electric</strong> — الطاقة الشمسية، الأمن، المنزل الذكي، الإضاءة والشبكات · الأسعار بالدينار التونسي (د.ت)
+    {{ $storeSettings['announcement_text'] }}
   </div>
 
   @php
@@ -21,7 +21,7 @@
   <header class="site-header">
     <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
     <div class="container header-inner">
-      <a href="{{ route('store.index') }}" class="brand" aria-label="الرئيسية Noves Store">
+      <a href="{{ route('store.index') }}" class="brand" aria-label="Noves Store">
         <svg class="brand-logo" viewBox="0 0 320 110" fill="none" role="img" aria-label="NOVES Store">
           <path d="M12 64V18h12.5l22.5 29.5V18h11.5v46H46.5L23.5 34V64H12Z" fill="#78d624"/>
           <g stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round">
@@ -44,32 +44,40 @@
         </svg>
       </a>
 
-      <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a href="{{ route('store.index') }}#catalog">المنتجات</a>
-        <a href="{{ route('store.index') }}#solutions">الحلول</a>
-        <a href="{{ route('store.index') }}#estimator">حاسبة الطاقة</a>
-        <a href="{{ route('cart.index') }}">السلة والطلب</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="{{ route('store.index') }}#catalog">{{ __('store.nav_products') }}</a>
+        <a href="{{ route('store.index') }}#solutions">{{ __('store.nav_solutions') }}</a>
+        <a href="{{ route('store.index') }}#estimator">{{ __('store.nav_estimator') }}</a>
+        <a href="{{ route('cart.index') }}">{{ __('store.nav_cart') }}</a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="theme-toggle" class="btn btn-ghost btn-icon" aria-label="تبديل المظهر">
+        <form method="POST" action="{{ route('locale.switch') }}" style="margin: 0;">
+          @csrf
+          <select name="locale" class="lang-select" onchange="this.form.submit()" aria-label="Language / اللغة">
+            <option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option>
+            <option value="fr" @selected(app()->getLocale() === 'fr')>Français</option>
+          </select>
+        </form>
+
+        <button type="button" id="theme-toggle" class="btn btn-ghost btn-icon" aria-label="Theme">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
           </svg>
         </button>
 
-        <a href="{{ route('cart.index') }}" class="btn btn-secondary cart-trigger" aria-label="سلة المشتريات">
+        <a href="{{ route('cart.index') }}" class="btn btn-secondary cart-trigger" aria-label="{{ __('store.cart_label') }}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="9" cy="21" r="1" />
             <circle cx="20" cy="21" r="1" />
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
           </svg>
-          <span class="cart-label">السلة</span>
+          <span class="cart-label">{{ __('store.cart_label') }}</span>
           <span class="cart-badge">{{ $cartCount }}</span>
         </a>
 
-        <button type="button" id="mobile-menu-btn" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="القائمة" aria-expanded="false" aria-controls="mobile-nav">
+        <button type="button" id="mobile-menu-btn" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="12" x2="21" y2="12" />
@@ -79,11 +87,11 @@
       </div>
     </div>
 
-    <nav id="mobile-nav" class="mobile-nav" aria-label="تنقل الجوال" hidden>
-      <a href="{{ route('store.index') }}#catalog">المنتجات</a>
-      <a href="{{ route('store.index') }}#solutions">الحلول</a>
-      <a href="{{ route('store.index') }}#estimator">حاسبة الطاقة</a>
-      <a href="{{ route('cart.index') }}">السلة والطلب</a>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="{{ route('store.index') }}#catalog">{{ __('store.nav_products') }}</a>
+      <a href="{{ route('store.index') }}#solutions">{{ __('store.nav_solutions') }}</a>
+      <a href="{{ route('store.index') }}#estimator">{{ __('store.nav_estimator') }}</a>
+      <a href="{{ route('cart.index') }}">{{ __('store.nav_cart') }}</a>
     </nav>
   </header>
 
@@ -95,40 +103,43 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <h4>نوفيس ستور — Noves Store</h4>
+          <h4>{{ $storeSettings['store_name'] }}</h4>
           <p style="font-size: 0.875rem; margin: 0; color: #94a3b8;">
-            المتجر الرسمي لشركة Noves Electric للتجهيزات الكهربائية، الطاقة الشمسية، الأمن، المنزل الذكي والشبكات.
+            {{ __('store.hero_desc') }}
           </p>
         </div>
         <div>
-          <h4>الأقسام</h4>
+          <h4>{{ __('store.sections') }}</h4>
           <ul class="footer-links">
-            <li><a href="{{ route('store.index', ['category' => 'photovoltaique']) }}#catalog">الطاقة الشمسية والبطاريات</a></li>
-            <li><a href="{{ route('store.index', ['category' => 'alarme']) }}#catalog">الإنذار وكاميرات المراقبة</a></li>
-            <li><a href="{{ route('store.index', ['category' => 'domotique']) }}#catalog">المنزل الذكي والبوابات</a></li>
-            <li><a href="{{ route('store.index', ['category' => 'reseau']) }}#catalog">الشبكات والصوتيات</a></li>
+            <li><a href="{{ route('store.index', ['category' => 'photovoltaique']) }}#catalog">{{ __('store.hero_c1') }}</a></li>
+            <li><a href="{{ route('store.index', ['category' => 'alarme']) }}#catalog">{{ __('store.hero_c2') }}</a></li>
+            <li><a href="{{ route('store.index', ['category' => 'domotique']) }}#catalog">{{ __('store.hero_c3') }}</a></li>
+            <li><a href="{{ route('store.index', ['category' => 'reseau']) }}#catalog">{{ __('store.hero_c4') }}</a></li>
           </ul>
         </div>
         <div>
-          <h4>الهندسة والدعم</h4>
+          <h4>{{ __('store.eng_support') }}</h4>
           <ul class="footer-links">
-            <li><a href="{{ route('store.index') }}#estimator">حاسبة الطاقة الشمسية</a></li>
-            <li><a href="{{ route('cart.index') }}">سلة المشتريات وإتمام الطلب</a></li>
-            <li><a href="{{ route('admin.dashboard') }}">لوحة الإدارة</a></li>
+            <li><a href="{{ route('store.index') }}#estimator">{{ __('store.nav_estimator') }}</a></li>
+            <li><a href="{{ route('cart.index') }}">{{ __('store.nav_cart') }}</a></li>
+            <li><a href="{{ route('admin.dashboard') }}">{{ __('store.admin_panel') }}</a></li>
           </ul>
         </div>
         <div>
-          <h4>اتصل بنا</h4>
+          <h4>{{ __('store.contact_us') }}</h4>
           <ul class="footer-links">
-            <li>www.noves-engineering.com</li>
-            <li>contact@noves-engineering.com</li>
-            <li>الإثنين – الجمعة · 08:00–18:00</li>
+            @if($storeSettings['website_url'])<li>{{ $storeSettings['website_url'] }}</li>@endif
+            <li>{{ $storeSettings['email'] }}</li>
+            <li>{{ $storeSettings['phone'] }}</li>
+            @if($storeSettings['whatsapp'])<li>WhatsApp: {{ $storeSettings['whatsapp'] }}</li>@endif
+            <li>{{ $storeSettings['address'] }}</li>
+            @if($storeSettings['working_hours'])<li>{{ $storeSettings['working_hours'] }}</li>@endif
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Noves Engineering · Noves Store (Laravel 13). جميع الحقوق محفوظة.</span>
-        <span>د.ت · العربية الفصحى</span>
+        <span>© 2026 Noves Engineering · Noves Store.</span>
+        <span>{{ __('store.currency') }} · {{ app()->getLocale() === 'fr' ? 'Français' : 'العربية' }}</span>
       </div>
     </div>
   </footer>

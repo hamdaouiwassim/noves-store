@@ -11,15 +11,20 @@ class Product extends Model
         'sku',
         'slug',
         'name_ar',
+        'name_fr',
         'category_id',
         'subcategory_id',
         'price',
         'unit_ar',
+        'unit_fr',
         'badge_text',
         'badge_variant',
         'image',
+        'document_path',
         'short_desc_ar',
+        'short_desc_fr',
         'description_ar',
+        'description_fr',
         'specs_json',
         'details_json',
         'is_featured',
@@ -48,5 +53,25 @@ class Product extends Model
     public function subcategory(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'subcategory_id');
+    }
+
+    public function getLocalizedNameAttribute(): string
+    {
+        return app()->getLocale() === 'fr' && $this->name_fr ? $this->name_fr : $this->name_ar;
+    }
+
+    public function getLocalizedUnitAttribute(): string
+    {
+        return app()->getLocale() === 'fr' && $this->unit_fr ? $this->unit_fr : $this->unit_ar;
+    }
+
+    public function getLocalizedShortDescAttribute(): string
+    {
+        return app()->getLocale() === 'fr' && $this->short_desc_fr ? $this->short_desc_fr : $this->short_desc_ar;
+    }
+
+    public function getLocalizedDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'fr' && $this->description_fr ? $this->description_fr : $this->description_ar;
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,7 @@ class CartController extends Controller
         $cart[$id] = ($cart[$id] ?? 0) + $qty;
         session(['cart' => $cart]);
 
-        return back()->with('toast', 'تمت إضافة المنتج إلى السلة بنجاح');
+        return back()->with('toast', __('store.added_toast'));
     }
 
     public function update(Request $request): RedirectResponse
@@ -117,8 +118,12 @@ class CartController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
+        $settings = Setting::allAsMap();
+        $freeThreshold = (int) ($settings['free_shipping_threshold'] ?? 2500);
+        $shippingFee = (int) ($settings['shipping_fee'] ?? 15);
+
         $subtotal = $cartData['subtotal'];
-        $shipping = ($validated['delivery_method'] === 'pickup' || $subtotal >= 2500) ? 0 : 15;
+        $shipping = ($validated['delivery_method'] === 'pickup' || $subtotal >= $freeThreshold) ? 0 : $shippingFee;
         $total = $subtotal + $shipping;
 
         $order = DB::transaction(function () use ($validated, $cartData, $subtotal, $shipping, $total) {

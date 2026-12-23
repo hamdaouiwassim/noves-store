@@ -41,6 +41,7 @@
         <a href="{{ route('admin.categories.index') }}" class="admin-link {{ request()->routeIs('admin.categories.*') ? 'is-active' : '' }}">الفئات والفئات الفرعية</a>
         <a href="{{ route('admin.products.index') }}" class="admin-link {{ request()->routeIs('admin.products.*') ? 'is-active' : '' }}">المنتجات</a>
         <a href="{{ route('admin.orders.index') }}" class="admin-link {{ request()->routeIs('admin.orders.*') ? 'is-active' : '' }}">الطلبات</a>
+        <a href="{{ route('admin.settings.edit') }}" class="admin-link {{ request()->routeIs('admin.settings.*') ? 'is-active' : '' }}">إعدادات المتجر</a>
       </nav>
 
       <div style="margin-top: auto;">

@@ -5,13 +5,24 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
 
+// Language Switcher (default: ar)
+Route::post('/locale', function (\Illuminate\Http\Request $request) {
+    $locale = $request->input('locale', 'ar');
+    if (in_array($locale, ['ar', 'fr'], true)) {
+        session(['locale' => $locale]);
+    }
+    return back();
+})->name('locale.switch');
+
 // Storefront Routes
 Route::get('/', [StoreController::class, 'index'])->name('store.index');
 Route::get('/product/{product}', [StoreController::class, 'show'])->name('store.product');
+Route::get('/product/{product}/document', [StoreController::class, 'downloadDocument'])->name('store.product.document');
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
@@ -35,4 +46,6 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
 });

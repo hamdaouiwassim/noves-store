@@ -77,4 +77,20 @@ class StoreTest extends TestCase
         $response->assertStatus(301);
         $response->assertRedirect('http://noves-engineering.com/cart?step=1');
     }
+
+    public function test_language_defaults_to_arabic_and_can_switch_to_french(): void
+    {
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('dir="rtl"', false)
+            ->assertSee('الطاقة الشمسية');
+
+        $this->post('/locale', ['locale' => 'fr'])->assertRedirect();
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('dir="ltr"', false)
+            ->assertSee('Photovoltaïque')
+            ->assertSee('Ajouter au panier');
+    }
 }

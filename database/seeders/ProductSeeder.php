@@ -364,21 +364,46 @@ class ProductSeeder extends Seeder
             ],
         ];
 
+        $frTranslations = [
+            'nv-pv-580' => ['Panneau Solaire Noves HelioMax 580Wc Bifacial N-Type', 'par module', 'Module monocristallin N-Type TOPCon biverre offrant 22,8 % de rendement et jusqu’à 25 % de gain bifacial.'],
+            'nv-pv-440' => ['Panneau Solaire Noves Stealth 440Wc Full Black', 'par module', 'Panneau noir anodisé haute esthétique pour toitures résidentielles avec excellente tenue par faible luminosité.'],
+            'nv-pv-inv-10k' => ['Onduleur Hybride Noves CoreGrid 10kW Triphasé', 'par unité', 'Onduleur hybride triphasé double MPPT avec bascule secours UPS <10 ms et gestion injection zéro.'],
+            'nv-pv-inv-6k' => ['Onduleur Hybride Noves SmartFlow 6kW Monophasé', 'par unité', 'Onduleur hybride Wi-Fi compact pour installations domestiques de 4 à 8 kWc avec batterie 48V.'],
+            'nv-pv-bat-10' => ['Batterie Murale LiFePO4 Noves Vault 10,2kWh', 'par module', 'Batterie lithium fer phosphate 51,2V 200Ah avec BMS intelligent intégré et communication CAN/RS485.'],
+            'nv-pv-bat-5' => ['Batterie Rack 3U LiFePO4 5,12kWh', 'par module', 'Module batterie 48V empilable en baie 19 pouces pour extension de stockage solaire.'],
+            'nv-pv-acc-rail' => ['Kit Fixation Rails Aluminium & Brides (10 Panneaux)', 'kit complet', 'Structure aluminium anodisé 6005-T5, visserie inox 304, brides centrales et de fin pour toiture.'],
+            'nv-pv-cable' => ['Bobine Câble Solaire PV 6mm² (100m Rouge + Noir)', 'couronne 100m', 'Câble solaire double isolation résistant aux UV et hautes températures 1500V DC pour liaisons PV.'],
+            'nv-pv-prot' => ['Coffret Protection DC 1000V (Parafoudre + Disjoncteur)', 'coffret précâblé', 'Coffret étanche IP65 équipé d’un parafoudre Type 2 1000V DC et sectionneur-disjoncteur bipolaire.'],
+            'nv-alm-kit' => ['Kit Alarme Sans Fil Connectée GSM / Wi-Fi', 'kit complet', 'Centrale d’alarme bi-fréquence avec clavier tactile, 2 détecteurs PIR, contact porte et sirène.'],
+            'nv-cam-4k' => ['Caméra IP Bullet 4K PoE Vision Nocturne Couleur', 'par caméra', 'Caméra extérieure IP67 avec détection intelligente IA humain/véhicule et audio intégré.'],
+            'nv-sono-pa' => ['Enceinte Active Professionnelle 400W Bluetooth / DSP', 'par enceinte', 'Enceinte amplifiée 12 pouces pour sonorisation commerciale, salles de conférence et événements.'],
+            'nv-port-500' => ['Kit Motorisation Portail Coulissant 500kg', 'kit complet', 'Moteur robuste avec 4m de crémaillère, paire de photocellules, feu clignotant et 2 télécommandes.'],
+            'nv-dom-pack' => ['Pack Domotique Maison Connectée (Hub + 3 Modules)', 'pack démarrage', 'Pilotez éclairages, volets roulants et climatisation à distance depuis votre smartphone.'],
+            'nv-ecl-100w' => ['Projecteur LED Architectural 100W IP66 Blanc Neutre', 'par projecteur', 'Projecteur LED haute luminosité 13 000 lumens pour façades, parkings, jardins et zones industrielles.'],
+            'nv-res-sw8' => ['Switch Gigabit PoE+ 8 Ports Manageable + 2 SFP', 'par switch', 'Switch réseau Gigabit idéal pour alimenter caméras IP PoE et points d’accès Wi-Fi.'],
+            'nv-res-cat6a' => ['Carton Câble Réseau Cat6A Blindé S/FTP (305m)', 'bobine 305m', 'Câble Ethernet 100 % cuivre pur blindé S/FTP Cat6A certifié 500 MHz pour réseaux professionnels.'],
+        ];
+
         foreach ($products as $p) {
+            [$nameFr, $unitFr, $descFr] = $frTranslations[$p['slug']] ?? [null, null, null];
             Product::updateOrCreate(
                 ['slug' => $p['slug']],
                 [
                     'sku' => $p['sku'],
                     'name_ar' => $p['name_ar'],
+                    'name_fr' => $nameFr,
                     'category_id' => $categories[$p['cat']]->id,
                     'subcategory_id' => $p['sub'] ? $categories[$p['sub']]->id : null,
                     'price' => $p['price'],
                     'unit_ar' => $p['unit_ar'],
+                    'unit_fr' => $unitFr,
                     'badge_text' => $p['badge_text'],
                     'badge_variant' => $p['badge_variant'],
                     'image' => $p['image'],
                     'short_desc_ar' => $p['short_desc_ar'],
+                    'short_desc_fr' => $descFr,
                     'description_ar' => $p['description_ar'] ?? '<p>' . $p['short_desc_ar'] . '</p><ul><li><strong>جودة معتمدة:</strong> مطابق للمعايير الدولية للأداء والسلامة.</li><li><strong>دعم هندسي:</strong> استشارة ومرافقة فنية من فريق Noves Electric.</li></ul>',
+                    'description_fr' => $descFr ? '<p>' . $descFr . '</p><ul><li><strong>Qualité certifiée :</strong> conforme aux normes internationales de performance et de sécurité.</li><li><strong>Support ingénieur :</strong> conseil et accompagnement technique par Noves Electric.</li></ul>' : null,
                     'specs_json' => $p['specs_json'],
                     'details_json' => $p['details_json'],
                     'is_featured' => $p['is_featured'],

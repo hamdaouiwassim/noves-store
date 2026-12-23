@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class StoreController extends Controller
 {
@@ -41,8 +43,10 @@ class StoreController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name_ar', 'like', "%{$search}%")
+                  ->orWhere('name_fr', 'like', "%{$search}%")
                   ->orWhere('sku', 'like', "%{$search}%")
-                  ->orWhere('short_desc_ar', 'like', "%{$search}%");
+                  ->orWhere('short_desc_ar', 'like', "%{$search}%")
+                  ->orWhere('short_desc_fr', 'like', "%{$search}%");
             });
         }
 
@@ -95,5 +99,16 @@ class StoreController extends Controller
         }
 
         return view('store.product', compact('product', 'related'));
+    }
+
+    public function downloadDocument(Product $product): BinaryFileResponse
+    {
+        if (!$product->document_path || !file_exists(public_path($product->document_path))) {
+            abort(404);
+        }
+
+        $downloadName = Str::slug($product->sku ?: $product->slug) . '-datasheet.pdf';
+
+        return response()->download(public_path($product->document_path), $downloadName);
     }
 }
