@@ -3,16 +3,35 @@
 @section('heading', $product->exists ? 'تعديل المنتج: ' . $product->name_ar : 'إضافة منتج جديد')
 
 @section('actions')
-  <a href="{{ route('admin.products.index') }}" class="btn btn-secondary btn-sm">← العودة</a>
+  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    @if($product->exists)
+      <a href="{{ route('store.product', $product) }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>معاينة في المتجر</span>
+      </a>
+    @endif
+    <a href="{{ route('admin.products.index') }}" class="btn btn-secondary btn-sm">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span>العودة</span>
+    </a>
+  </div>
 @endsection
 
 @section('content')
   @php
     $specsText = old('specs_text', implode(', ', $product->specs_json ?? []));
     $detailsText = old('details_text', collect($product->details_json ?? [])->map(fn($v, $k) => "$k: $v")->implode("\n"));
+    $initialImage = old('image_path', $product->image) ?: 'images/products/placeholder.jpg';
   @endphp
 
-  <div class="admin-card" style="max-width: 820px;">
+  <style>
+    .admin-product-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    @media (min-width: 1120px) { .admin-product-layout { grid-template-columns: minmax(0, 1fr) 320px; } }
+    .admin-preview-sticky { position: sticky; top: 1.5rem; }
+  </style>
+
+  <div class="admin-product-layout">
+  <div class="admin-card">
     <form method="POST" enctype="multipart/form-data"
           action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}"
           class="order-form">
@@ -56,13 +75,18 @@
 
       <div class="form-row-2">
         <div class="field-group">
-          <label for="price">السعر (د.ت) *</label>
+          <label for="price">السعر الأصلي (د.ت) *</label>
           <input id="price" name="price" type="number" min="1" required value="{{ old('price', $product->price) }}" class="input-control" />
         </div>
         <div class="field-group">
-          <label for="unit_ar">الوحدة *</label>
-          <input id="unit_ar" name="unit_ar" type="text" required value="{{ old('unit_ar', $product->unit_ar) }}" class="input-control" placeholder="للوحدة / للوح الواحد" />
+          <label for="promo_price">سعر التخفيض / العرض (د.ت - اختياري)</label>
+          <input id="promo_price" name="promo_price" type="number" min="1" value="{{ old('promo_price', $product->promo_price) }}" class="input-control" placeholder="أقل من السعر الأصلي" />
         </div>
+      </div>
+
+      <div class="field-group">
+        <label for="unit_ar">الوحدة *</label>
+        <input id="unit_ar" name="unit_ar" type="text" required value="{{ old('unit_ar', $product->unit_ar) }}" class="input-control" placeholder="للوحدة / للوح الواحد" />
       </div>
 
       <div class="form-row-2">
@@ -99,8 +123,9 @@
         <input id="document_file" name="document_file" type="file" accept="application/pdf,.pdf" class="input-control" />
         @if($product->document_path)
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 0.4rem; font-size: 0.85rem;">
-            <a href="{{ route('store.product.document', $product) }}" style="color: var(--accent-primary-hover); text-decoration: underline;">
-              تحميل الملف الحالي (PDF)
+            <a href="{{ route('store.product.document', $product) }}" style="color: var(--accent-primary-hover); text-decoration: underline; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>تحميل الملف الحالي (PDF)</span>
             </a>
             <label style="display: inline-flex; align-items: center; gap: 0.35rem; color: var(--status-danger);">
               <input type="checkbox" name="remove_document" value="1" /> حذف الملف الحالي
@@ -149,8 +174,63 @@
         عرض المنتج في شريط المختارات المميزة (الكاروسيل)
       </label>
 
-      <button type="submit" class="btn btn-primary">{{ $product->exists ? 'حفظ التعديلات' : 'إضافة المنتج' }}</button>
+      <button type="submit" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>{{ $product->exists ? 'حفظ التعديلات' : 'إضافة المنتج' }}</span>
+      </button>
     </form>
+  </div>
+
+  <aside class="admin-preview-sticky">
+    <div class="admin-card" style="padding: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.85rem; color: var(--text-secondary);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>معاينة بطاقة المنتج</span>
+      </div>
+
+      <article class="product-card" style="pointer-events: none;">
+        <div class="product-media">
+          <img id="preview-img" src="{{ asset($initialImage) }}" alt="معاينة صورة المنتج" />
+          <div class="product-badges">
+            <span id="preview-badge" class="badge badge-{{ old('badge_variant', $product->badge_variant ?? 'solar') }}" @if(!old('badge_text', $product->badge_text)) style="display:none;" @endif>
+              {{ old('badge_text', $product->badge_text) }}
+            </span>
+            <span id="preview-promo-badge" class="badge" style="background: var(--status-danger); color: #fff; @if(!$product->isOnPromo()) display:none; @endif">
+              @if($product->isOnPromo()) -{{ $product->discountPercent() }}% @endif
+            </span>
+          </div>
+        </div>
+
+        <div class="product-body">
+          <div id="preview-cat" class="product-cat">{{ $product->category?->name_ar ?? 'الفئة' }}</div>
+          <h3 id="preview-title" class="product-title">{{ old('name_ar', $product->name_ar) ?: 'اسم المنتج' }}</h3>
+          <p id="preview-desc" class="product-desc">{{ old('short_desc_ar', $product->short_desc_ar) ?: 'الوصف المختصر للمنتج يظهر هنا...' }}</p>
+
+          <ul id="preview-specs" class="product-specs">
+            @foreach(array_slice($product->specs_json ?? [], 0, 3) as $sp)
+              <li>{{ $sp }}</li>
+            @endforeach
+          </ul>
+
+          <div class="product-footer">
+            <div class="price-block">
+              <span id="preview-price" class="price-current">
+                {{ number_format((int) old('promo_price', $product->isOnPromo() ? $product->promo_price : ($product->price ?? 0)), 0, '.', ' ') }} د.ت
+              </span>
+              <del id="preview-old-price" style="font-size: 0.78rem; color: var(--text-muted); @if(!$product->isOnPromo()) display:none; @endif">
+                {{ number_format((int) old('price', $product->price ?? 0), 0, '.', ' ') }} د.ت
+              </del>
+              <span id="preview-unit" class="price-unit">{{ old('unit_ar', $product->unit_ar) ?: 'للوحدة' }}</span>
+            </div>
+            <div class="card-actions">
+              <span class="btn btn-secondary btn-sm">التفاصيل</span>
+              <span class="btn btn-primary btn-sm">أضف للسلة</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </aside>
   </div>
 @endsection
 
@@ -208,6 +288,93 @@
       catSelect.addEventListener('change', filterSubs);
       filterSubs();
     }
+
+    // Live Product Card Preview
+    const assetBase = @json(asset(''));
+    const elTitle = document.getElementById('name_ar');
+    const elDesc = document.getElementById('short_desc_ar');
+    const elPrice = document.getElementById('price');
+    const elPromo = document.getElementById('promo_price');
+    const elUnit = document.getElementById('unit_ar');
+    const elBadge = document.getElementById('badge_text');
+    const elBadgeVar = document.querySelector('select[name="badge_variant"]');
+    const elSpecs = document.getElementById('specs_text');
+    const elImgFile = document.getElementById('image_file');
+    const elImgPath = document.getElementById('image_path');
+
+    const pImg = document.getElementById('preview-img');
+    const pCat = document.getElementById('preview-cat');
+    const pTitle = document.getElementById('preview-title');
+    const pDesc = document.getElementById('preview-desc');
+    const pPrice = document.getElementById('preview-price');
+    const pOldPrice = document.getElementById('preview-old-price');
+    const pUnit = document.getElementById('preview-unit');
+    const pBadge = document.getElementById('preview-badge');
+    const pPromoBadge = document.getElementById('preview-promo-badge');
+    const pSpecs = document.getElementById('preview-specs');
+
+    const fmt = (n) => (Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' د.ت';
+
+    const updatePreview = () => {
+      if (pTitle) pTitle.textContent = elTitle?.value.trim() || 'اسم المنتج';
+      if (pDesc) pDesc.textContent = elDesc?.value.trim() || 'الوصف المختصر للمنتج يظهر هنا...';
+      if (pUnit) pUnit.textContent = elUnit?.value.trim() || 'للوحدة';
+      if (pCat && catSelect) {
+        const opt = catSelect.options[catSelect.selectedIndex];
+        pCat.textContent = opt ? opt.textContent.trim() : 'الفئة';
+      }
+
+      const price = parseInt(elPrice?.value || '0', 10);
+      const promo = parseInt(elPromo?.value || '0', 10);
+      const hasPromo = promo > 0 && price > 0 && promo < price;
+      if (pPrice) pPrice.textContent = fmt(hasPromo ? promo : price);
+      if (pOldPrice) {
+        pOldPrice.style.display = hasPromo ? '' : 'none';
+        if (hasPromo) pOldPrice.textContent = fmt(price);
+      }
+      if (pPromoBadge) {
+        pPromoBadge.style.display = hasPromo ? '' : 'none';
+        if (hasPromo) pPromoBadge.textContent = '-' + Math.round(((price - promo) / price) * 100) + '%';
+      }
+
+      if (pBadge) {
+        const bText = elBadge?.value.trim() || '';
+        pBadge.style.display = bText ? '' : 'none';
+        pBadge.textContent = bText;
+        pBadge.className = 'badge badge-' + (elBadgeVar?.value || 'solar');
+      }
+
+      if (pSpecs) {
+        const items = (elSpecs?.value || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 3);
+        pSpecs.innerHTML = '';
+        items.forEach((txt) => {
+          const li = document.createElement('li');
+          li.textContent = txt;
+          pSpecs.appendChild(li);
+        });
+      }
+    };
+
+    [elTitle, elDesc, elPrice, elPromo, elUnit, elBadge, elBadgeVar, elSpecs, catSelect].forEach((el) => {
+      el?.addEventListener('input', updatePreview);
+      el?.addEventListener('change', updatePreview);
+    });
+
+    elImgPath?.addEventListener('input', () => {
+      const val = elImgPath.value.trim();
+      if (val && pImg && !elImgFile?.files?.length) {
+        pImg.src = val.startsWith('http') ? val : assetBase.replace(/\/$/, '') + '/' + val.replace(/^\//, '');
+      }
+    });
+
+    elImgFile?.addEventListener('change', () => {
+      const file = elImgFile.files?.[0];
+      if (file && pImg) {
+        pImg.src = URL.createObjectURL(file);
+      }
+    });
+
+    updatePreview();
   })();
 </script>
 @endpush

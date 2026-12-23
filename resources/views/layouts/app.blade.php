@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@yield('title', __('store.site_title'))</title>
   <meta name="description" content="{{ __('store.hero_desc') }}" />
+  <link rel="stylesheet" href="{{ asset('css/fonts.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/theme.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/components.css') }}" />
 </head>
@@ -147,6 +148,37 @@
   @if(session('toast'))
     <div id="toast" class="toast is-visible" role="status" aria-live="polite">{{ session('toast') }}</div>
   @endif
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="mobile-bottom-tabs" aria-label="Mobile tabs">
+    <a href="{{ route('store.index') }}" class="mobile-tab-item {{ request()->routeIs('store.index') && !request('promo') && !request('category') ? 'is-active' : '' }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>{{ __('store.home') }}</span>
+    </a>
+    <a href="{{ route('store.index') }}#catalog" class="mobile-tab-item {{ request('category') ? 'is-active' : '' }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      <span>{{ __('store.sections') }}</span>
+    </a>
+    <a href="{{ route('store.index', ['promo' => 1]) }}#catalog" class="mobile-tab-item {{ request('promo') ? 'is-active' : '' }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
+      </svg>
+      <span>{{ __('store.promotions') }}</span>
+    </a>
+    <a href="{{ route('cart.index') }}" class="mobile-tab-item {{ request()->routeIs('cart.*') ? 'is-active' : '' }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+      <span>{{ __('store.cart_label') }}</span>
+      @if($cartCount > 0)
+        <span class="mobile-tab-badge">{{ $cartCount }}</span>
+      @endif
+    </a>
+  </nav>
 
   <script>
     (() => {

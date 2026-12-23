@@ -27,7 +27,12 @@
             <td><strong>{{ number_format($order->total, 0, '.', ' ') }} د.ت</strong></td>
             <td><span class="badge badge-neutral">{{ $order->status }}</span></td>
             <td style="font-size: 0.8rem; color: var(--text-muted);">{{ $order->created_at->format('Y-m-d H:i') }}</td>
-            <td><a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">التفاصيل</a></td>
+            <td>
+              <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>التفاصيل</span>
+              </a>
+            </td>
           </tr>
         @empty
           <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">لا توجد طلبات مسجلة بعد.</td></tr>

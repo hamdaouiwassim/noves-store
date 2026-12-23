@@ -93,4 +93,15 @@ class StoreTest extends TestCase
             ->assertSee('Photovoltaïque')
             ->assertSee('Ajouter au panier');
     }
+
+    public function test_promotions_display_discount_and_apply_to_cart(): void
+    {
+        $this->get('/?promo=1')
+            ->assertStatus(200)
+            ->assertSee('-12%')
+            ->assertSee('369');
+
+        $this->post('/cart/add', ['product_id' => 1, 'quantity' => 1])->assertRedirect();
+        $this->get('/cart')->assertStatus(200)->assertSee('369');
+    }
 }

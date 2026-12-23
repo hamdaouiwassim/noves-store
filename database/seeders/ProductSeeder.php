@@ -384,6 +384,12 @@ class ProductSeeder extends Seeder
             'nv-res-cat6a' => ['Carton Câble Réseau Cat6A Blindé S/FTP (305m)', 'bobine 305m', 'Câble Ethernet 100 % cuivre pur blindé S/FTP Cat6A certifié 500 MHz pour réseaux professionnels.'],
         ];
 
+        $promoMap = [
+            'nv-pv-580' => 369,
+            'nv-alm-kit' => 740,
+            'nv-port-500' => 1090,
+        ];
+
         foreach ($products as $p) {
             [$nameFr, $unitFr, $descFr] = $frTranslations[$p['slug']] ?? [null, null, null];
             Product::updateOrCreate(
@@ -395,6 +401,7 @@ class ProductSeeder extends Seeder
                     'category_id' => $categories[$p['cat']]->id,
                     'subcategory_id' => $p['sub'] ? $categories[$p['sub']]->id : null,
                     'price' => $p['price'],
+                    'promo_price' => $promoMap[$p['slug']] ?? null,
                     'unit_ar' => $p['unit_ar'],
                     'unit_fr' => $unitFr,
                     'badge_text' => $p['badge_text'],

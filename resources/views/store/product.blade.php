@@ -9,20 +9,40 @@
         <a href="{{ route('store.index') }}">{{ __('store.home') }}</a>
         <span>/</span>
         <a href="{{ route('store.index', ['category' => $product->category->slug]) }}#catalog">{{ $product->category->localized_name }}</a>
+        @if($product->subcategory)
+          <span>/</span>
+          <a href="{{ route('store.index', ['category' => $product->category->slug, 'sub' => $product->subcategory->slug]) }}#catalog">{{ $product->subcategory->localized_name }}</a>
+        @endif
         <span>/</span>
         <strong>{{ $product->localized_name }}</strong>
       </nav>
 
       <div class="pd-layout">
         <div class="pd-media">
-          @if($product->badge_text)
-            <div class="product-badges"><span class="badge badge-{{ $product->badge_variant }}">{{ $product->badge_text }}</span></div>
-          @endif
+          <div class="product-badges">
+            @if($product->isOnPromo())
+              <span class="badge badge-promo">-{{ $product->discountPercent() }}%</span>
+            @endif
+            @if($product->badge_text)
+              <span class="badge badge-{{ $product->badge_variant }}">{{ $product->badge_text }}</span>
+            @endif
+          </div>
           <img src="{{ asset($product->image) }}" alt="{{ $product->localized_name }}" />
         </div>
 
         <div class="pd-info">
-          <span class="product-category">{{ $product->category->localized_name }} · {{ __('store.sku') }}: {{ $product->sku }}</span>
+          <div class="pd-cat-badges">
+            <a href="{{ route('store.index', ['category' => $product->category->slug]) }}#catalog" class="pd-cat-pill">
+              @include('partials.category-icon', ['slug' => $product->category->slug])
+              <span>{{ $product->category->localized_name }}</span>
+            </a>
+            @if($product->subcategory)
+              <a href="{{ route('store.index', ['category' => $product->category->slug, 'sub' => $product->subcategory->slug]) }}#catalog" class="pd-cat-pill is-sub">
+                <span>{{ $product->subcategory->localized_name }}</span>
+              </a>
+            @endif
+            <span class="badge badge-neutral" style="align-self: center;">{{ __('store.sku') }}: {{ $product->sku }}</span>
+          </div>
           <h1 class="pd-title">{{ $product->localized_name }}</h1>
           <p style="margin: 0; color: var(--text-secondary);">{{ $product->localized_short_desc }}</p>
 
@@ -33,7 +53,11 @@
           </div>
 
           <div class="pd-price-box">
-            <span class="pd-price">{{ number_format($product->price, 0, '.', ' ') }} {{ __('store.currency') }}</span>
+            <span class="pd-price">{{ number_format($product->effectivePrice(), 0, '.', ' ') }} {{ __('store.currency') }}</span>
+            @if($product->isOnPromo())
+              <del class="price-old" style="font-size: 1.05rem;">{{ number_format($product->price, 0, '.', ' ') }} {{ __('store.currency') }}</del>
+              <span class="badge badge-promo">-{{ $product->discountPercent() }}%</span>
+            @endif
             <span class="price-unit">{{ $product->localized_unit }}</span>
           </div>
 
@@ -45,7 +69,12 @@
               <input id="pd-qty" name="quantity" type="number" value="1" min="1" max="99" style="width: 2.5rem; text-align: center; border: none; background: transparent; font-weight: 700;" />
               <button type="button" id="pd-inc" aria-label="+">+</button>
             </div>
-            <button type="submit" class="btn btn-primary" style="flex: 1;">{{ __('store.add_to_cart') }}</button>
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+              </svg>
+              <span>{{ __('store.add_to_cart') }}</span>
+            </button>
             <a href="{{ route('store.index') }}#catalog" class="btn btn-secondary">{{ __('store.back_catalog') }}</a>
           </form>
 
@@ -113,17 +142,47 @@
                       <span class="price-unit">{{ $rel->localized_unit }}</span>
                     </div>
                     <div class="card-actions">
-                      <a href="{{ route('store.product', $rel) }}" class="btn btn-secondary btn-sm">{{ __('store.details') }}</a>
+                      <a href="{{ route('store.product', $rel) }}" class="btn btn-secondary btn-sm">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <span>{{ __('store.details') }}</span>
+                      </a>
                       <form method="POST" action="{{ route('cart.add') }}">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $rel->id }}" />
-                        <button type="submit" class="btn btn-primary btn-sm">{{ __('store.add_to_cart') }}</button>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                          </svg>
+                          <span>{{ __('store.add_to_cart') }}</span>
+                        </button>
                       </form>
                     </div>
                   </div>
                 </div>
               </article>
             </div>
+          @endforeach
+        </div>
+      </section>
+
+      <section class="pd-related-section">
+        <div class="section-header">
+          <div>
+            <h2>{{ __('store.explore_categories') }}</h2>
+          </div>
+        </div>
+        <div class="cat-hub-grid">
+          @foreach($categories as $cat)
+            <a href="{{ route('store.index', ['category' => $cat->slug]) }}#catalog"
+               class="cat-hub-card" aria-pressed="{{ $product->category_id === $cat->id ? 'true' : 'false' }}">
+              <span class="cat-hub-icon">@include('partials.category-icon', ['slug' => $cat->slug])</span>
+              <span class="cat-hub-meta">
+                <strong>{{ $cat->localized_name }}</strong>
+                <span>{{ $cat->products_count }} {{ __('store.products_word') }}</span>
+              </span>
+            </a>
           @endforeach
         </div>
       </section>

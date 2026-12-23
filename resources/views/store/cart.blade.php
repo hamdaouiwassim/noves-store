@@ -51,7 +51,7 @@
                     <div style="font-weight: 700; font-size: 0.96rem;">
                       <a href="{{ route('store.product', $entry['product']) }}">{{ $entry['product']->localized_name }}</a>
                     </div>
-                    <div style="font-size: 0.82rem; color: var(--text-muted);">{{ number_format($entry['product']->price, 0, '.', ' ') }} {{ __('store.currency') }} {{ $entry['product']->localized_unit }}</div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted);">{{ number_format($entry['unit_price'], 0, '.', ' ') }} {{ __('store.currency') }} {{ $entry['product']->localized_unit }}</div>
                   </div>
                   <div style="display: flex; align-items: center; gap: 0.75rem;">
                     <form method="POST" action="{{ route('cart.update') }}" class="qty-controls">
@@ -164,7 +164,10 @@
               </div>
             </div>
             <button type="submit" form="order-form" class="btn btn-primary" style="width: 100%; margin-top: 1.25rem;" @disabled(count($items) === 0)>
-              {{ __('store.submit_order') }}
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span>{{ __('store.submit_order') }}</span>
             </button>
           </div>
         </aside>

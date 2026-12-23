@@ -83,4 +83,9 @@ return [
     'sections' => 'الأقسام',
     'eng_support' => 'الهندسة والدعم',
     'added_toast' => 'تمت إضافة المنتج إلى السلة بنجاح',
+    'browse_by_category' => 'تصفح حسب الفئة',
+    'subcategories_label' => 'الفئات الفرعية:',
+    'explore_categories' => 'استكشف باقي الأقسام',
+    'products_word' => 'منتجات',
+    'promotions' => 'التخفيضات',
 ];

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تسجيل الدخول — لوحة إدارة نوفيس ستور</title>
+  <link rel="stylesheet" href="{{ asset('css/fonts.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/theme.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/components.css') }}" />
 </head>
@@ -36,11 +37,17 @@
       <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.86rem;">
         <input type="checkbox" name="remember" /> تذكرني
       </label>
-      <button type="submit" class="btn btn-primary" style="width: 100%;">دخول إلى لوحة الإدارة</button>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span>دخول إلى لوحة الإدارة</span>
+      </button>
     </form>
 
     <div style="text-align: center; margin-top: 1.25rem;">
-      <a href="{{ route('store.index') }}" style="font-size: 0.85rem; color: var(--text-muted);">← العودة إلى المتجر</a>
+      <a href="{{ route('store.index') }}" style="font-size: 0.85rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.35rem;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <span>العودة إلى المتجر</span>
+      </a>
     </div>
   </div>
 </body>

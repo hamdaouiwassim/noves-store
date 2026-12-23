@@ -14,16 +14,22 @@ class StoreController extends Controller
     public function index(Request $request): View
     {
         $categories = Category::whereNull('parent_id')
-            ->with('children')
+            ->with(['children' => fn ($q) => $q->withCount('products')])
+            ->withCount('products')
             ->orderBy('sort_order')
             ->get();
 
         $activeCategorySlug = $request->string('category', 'all')->toString();
         $activeSubSlug = $request->string('sub', 'all')->toString();
+        $promoOnly = $request->boolean('promo');
         $search = $request->string('q', '')->trim()->toString();
         $sort = $request->string('sort', 'featured')->toString();
 
         $query = Product::with(['category', 'subcategory']);
+
+        if ($promoOnly) {
+            $query->whereNotNull('promo_price')->whereColumn('promo_price', '<', 'price');
+        }
 
         $activeCategory = null;
         if ($activeCategorySlug !== 'all') {
@@ -64,7 +70,8 @@ class StoreController extends Controller
             ->take(8)
             ->get();
 
-        $isFiltered = $activeCategorySlug !== 'all' || $activeSubSlug !== 'all' || $search !== '';
+        $isFiltered = $activeCategorySlug !== 'all' || $activeSubSlug !== 'all' || $promoOnly || $search !== '';
+        $promoCount = Product::whereNotNull('promo_price')->whereColumn('promo_price', '<', 'price')->count();
 
         return view('store.index', compact(
             'categories',
@@ -73,6 +80,8 @@ class StoreController extends Controller
             'activeCategory',
             'activeCategorySlug',
             'activeSubSlug',
+            'promoOnly',
+            'promoCount',
             'search',
             'sort',
             'isFiltered'
@@ -82,6 +91,10 @@ class StoreController extends Controller
     public function show(Product $product): View
     {
         $product->load(['category', 'subcategory']);
+        $categories = Category::whereNull('parent_id')
+            ->withCount('products')
+            ->orderBy('sort_order')
+            ->get();
 
         $related = Product::with('category')
             ->where('category_id', $product->category_id)
@@ -98,7 +111,7 @@ class StoreController extends Controller
             $related = $related->concat($extras);
         }
 
-        return view('store.product', compact('product', 'related'));
+        return view('store.product', compact('product', 'related', 'categories'));
     }
 
     public function downloadDocument(Product $product): BinaryFileResponse

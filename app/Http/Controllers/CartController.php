@@ -25,10 +25,12 @@ class CartController extends Controller
             foreach ($sessionCart as $productId => $qty) {
                 if (isset($products[$productId]) && $qty > 0) {
                     $product = $products[$productId];
-                    $lineTotal = $product->price * $qty;
+                    $unitPrice = $product->effectivePrice();
+                    $lineTotal = $unitPrice * $qty;
                     $items[] = [
                         'product' => $product,
                         'qty' => (int) $qty,
+                        'unit_price' => $unitPrice,
                         'line_total' => $lineTotal,
                     ];
                     $subtotal += $lineTotal;
@@ -148,7 +150,7 @@ class CartController extends Controller
                     'order_id' => $order->id,
                     'product_id' => $entry['product']->id,
                     'product_name' => $entry['product']->name_ar,
-                    'unit_price' => $entry['product']->price,
+                    'unit_price' => $entry['unit_price'],
                     'quantity' => $entry['qty'],
                     'line_total' => $entry['line_total'],
                 ]);

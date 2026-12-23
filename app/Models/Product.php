@@ -15,6 +15,7 @@ class Product extends Model
         'category_id',
         'subcategory_id',
         'price',
+        'promo_price',
         'unit_ar',
         'unit_fr',
         'badge_text',
@@ -73,5 +74,24 @@ class Product extends Model
     public function getLocalizedDescriptionAttribute(): ?string
     {
         return app()->getLocale() === 'fr' && $this->description_fr ? $this->description_fr : $this->description_ar;
+    }
+
+    public function isOnPromo(): bool
+    {
+        return $this->promo_price !== null && $this->promo_price > 0 && $this->promo_price < $this->price;
+    }
+
+    public function effectivePrice(): int
+    {
+        return $this->isOnPromo() ? (int) $this->promo_price : (int) $this->price;
+    }
+
+    public function discountPercent(): int
+    {
+        if (!$this->isOnPromo()) {
+            return 0;
+        }
+
+        return (int) round((($this->price - $this->promo_price) / $this->price) * 100);
     }
 }

@@ -83,4 +83,9 @@ return [
     'sections' => 'Catégories',
     'eng_support' => 'Ingénierie & Support',
     'added_toast' => 'Produit ajouté au panier avec succès',
+    'browse_by_category' => 'Parcourir par catégorie',
+    'subcategories_label' => 'Sous-catégories :',
+    'explore_categories' => 'Explorer toutes les catégories',
+    'products_word' => 'produits',
+    'promotions' => 'Promotions',
 ];
