@@ -117,30 +117,34 @@
             @endforeach
           </div>
 
-          <div class="pd-price-box">
-            <span class="pd-price"><bdi dir="ltr">{{ number_format($product->effectivePrice(), 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></span>
-            @if($product->isOnPromo())
-              <del class="price-old" style="font-size: 1.05rem;"><bdi dir="ltr">{{ number_format($product->price, 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></del>
-              <span class="badge badge-promo">-{{ $product->discountPercent() }}%</span>
-            @endif
-            <span class="price-unit">{{ $product->localized_unit }}</span>
-          </div>
-
-          <form method="POST" action="{{ route('cart.add') }}" class="pd-actions">
+          <form method="POST" action="{{ route('cart.add') }}" style="display: flex; flex-direction: column; gap: var(--space-4);">
             @csrf
             <input type="hidden" name="product_id" value="{{ $product->id }}" />
-            <div class="qty-controls" style="min-height: 44px; padding-inline: 0.65rem;">
+
+            <div class="qty-controls" style="min-height: 44px; padding-inline: 0.65rem; align-self: flex-start;">
               <button type="button" id="pd-dec" aria-label="-">−</button>
               <input id="pd-qty" name="quantity" type="number" value="1" min="1" max="99" style="width: 2.5rem; text-align: center; border: none; background: transparent; font-weight: 700;" />
               <button type="button" id="pd-inc" aria-label="+">+</button>
             </div>
-            <button type="submit" class="btn btn-primary" style="flex: 1;">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-              </svg>
-              <span>{{ __('store.add_to_cart') }}</span>
-            </button>
-            <a href="{{ route('store.index') }}#catalog" class="btn btn-secondary">{{ __('store.back_catalog') }}</a>
+
+            <div class="pd-price-box">
+              <span class="pd-price"><bdi dir="ltr">{{ number_format($product->effectivePrice(), 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></span>
+              @if($product->isOnPromo())
+                <del class="price-old" style="font-size: 1.05rem;"><bdi dir="ltr">{{ number_format($product->price, 0, '.', ' ') }}</bdi> <span>{{ __('store.currency') }}</span></del>
+                <span class="badge badge-promo">-{{ $product->discountPercent() }}%</span>
+              @endif
+              <span class="price-unit">{{ $product->localized_unit }}</span>
+            </div>
+
+            <div class="pd-actions">
+              <button type="submit" class="btn btn-primary" style="flex: 1;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span>{{ __('store.add_to_cart') }}</span>
+              </button>
+              <a href="{{ route('store.index') }}#catalog" class="btn btn-secondary">{{ __('store.back_catalog') }}</a>
+            </div>
           </form>
 
           @if($product->document_path)

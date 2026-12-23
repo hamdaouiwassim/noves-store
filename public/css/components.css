@@ -1528,7 +1528,15 @@ dialog::backdrop {
     grid-template-columns: 1fr 1.1fr;
     gap: var(--space-8);
     padding: var(--space-8);
-    align-items: start;
+    align-items: stretch;
+  }
+  .pd-gallery {
+    height: 100%;
+  }
+  .pd-media {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 340px;
   }
 }
 
