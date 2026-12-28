@@ -24,6 +24,7 @@ class SettingController extends Controller
             'email' => ['required', 'email', 'max:120'],
             'phone' => ['required', 'string', 'max:50'],
             'whatsapp' => ['nullable', 'string', 'max:50'],
+            'simulator_whatsapp' => ['nullable', 'string', 'max:50'],
             'address' => ['required', 'string', 'max:255'],
             'working_hours' => ['nullable', 'string', 'max:120'],
             'website_url' => ['nullable', 'string', 'max:150'],

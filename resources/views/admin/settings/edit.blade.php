@@ -41,9 +41,14 @@
           <input id="whatsapp" name="whatsapp" type="text" value="{{ old('whatsapp', $settings['whatsapp']) }}" class="input-control" />
         </div>
         <div class="field-group">
-          <label for="working_hours">أوقات العمل</label>
-          <input id="working_hours" name="working_hours" type="text" value="{{ old('working_hours', $settings['working_hours']) }}" class="input-control" />
+          <label for="simulator_whatsapp">رقم واتساب محاكي الطاقة (Devis)</label>
+          <input id="simulator_whatsapp" name="simulator_whatsapp" type="text" value="{{ old('simulator_whatsapp', $settings['simulator_whatsapp']) }}" class="input-control" placeholder="+216 92 045 389" />
         </div>
+      </div>
+
+      <div class="field-group">
+        <label for="working_hours">أوقات العمل</label>
+        <input id="working_hours" name="working_hours" type="text" value="{{ old('working_hours', $settings['working_hours']) }}" class="input-control" />
       </div>
 
       <div class="field-group">

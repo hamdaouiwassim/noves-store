@@ -377,7 +377,7 @@
     </div>
   </section>
 
-  <!-- Solar Estimator -->
+  <!-- Solar Simulator (On-Grid & Off-Grid) -->
   <section id="estimator" class="section" style="padding-top: 0;">
     <div class="container">
       <div class="estimator-card">
@@ -386,44 +386,114 @@
             <h2 style="margin: 0 0 0.4rem;">{{ __('store.est_title') }}</h2>
             <p class="section-subtitle">{{ __('store.est_sub') }}</p>
           </div>
-          <div class="field-group">
-            <label for="daily-kwh">
-              <span>{{ __('store.est_daily') }}</span>
-              <strong id="daily-kwh-value">18 kWh</strong>
-            </label>
-            <input id="daily-kwh" type="range" min="5" max="60" value="18" step="1" />
+
+          <div class="sim-tabs" role="tablist" aria-label="{{ __('store.est_title') }}">
+            <button type="button" id="sim-tab-ongrid" class="sim-tab is-active" role="tab" aria-selected="true" data-mode="ongrid">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>{{ __('store.sim_ongrid') }}</span>
+            </button>
+            <button type="button" id="sim-tab-offgrid" class="sim-tab" role="tab" aria-selected="false" data-mode="offgrid">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
+              <span>{{ __('store.sim_offgrid') }}</span>
+            </button>
           </div>
-          <div class="field-group">
-            <label for="sun-hours">
-              <span>{{ __('store.est_sun') }}</span>
-              <strong id="sun-hours-value">4.5 h</strong>
-            </label>
-            <input id="sun-hours" type="range" min="2.5" max="7" value="4.5" step="0.5" />
+
+          <!-- On-Grid Panel -->
+          <div id="sim-panel-ongrid" class="sim-panel">
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="sim-og-gov"><span>{{ __('store.sim_gov') }}</span></label>
+                <select id="sim-og-gov" class="input-control sim-gov-select"></select>
+              </div>
+              <div class="field-group">
+                <label for="sim-og-calibre"><span>{{ __('store.sim_calibre') }}</span></label>
+                <select id="sim-og-calibre" class="input-control">
+                  <option value="10">10A (≈ 2.2 kW)</option>
+                  <option value="16">16A (≈ 3.5 kW)</option>
+                  <option value="20">20A (≈ 4.4 kW)</option>
+                  <option value="25">25A (≈ 5.5 kW)</option>
+                  <option value="32" selected>32A (Max 6 kWc - 220V)</option>
+                  <option value="63">63A (Triphasé / > 6 kWc)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="sim-og-kwh"><span>{{ __('store.sim_consumption') }}</span></label>
+                <input id="sim-og-kwh" type="number" min="10" step="10" value="600" class="input-control" />
+              </div>
+              <div class="field-group">
+                <label for="sim-og-period"><span>{{ __('store.sim_period') }}</span></label>
+                <select id="sim-og-period" class="input-control">
+                  <option value="12">{{ __('store.sim_period_1') }}</option>
+                  <option value="6" selected>{{ __('store.sim_period_2') }}</option>
+                  <option value="2">{{ __('store.sim_period_6') }}</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div class="field-group">
-            <label for="backup-days"><span>{{ __('store.est_backup') }}</span></label>
-            <select id="backup-days" class="input-control">
-              <option value="0.5">0.5</option>
-              <option value="1" selected>1</option>
-              <option value="2">2</option>
-            </select>
+
+          <!-- Off-Grid Panel -->
+          <div id="sim-panel-offgrid" class="sim-panel" hidden>
+            <div class="field-group">
+              <label for="sim-off-gov"><span>{{ __('store.sim_gov') }}</span></label>
+              <select id="sim-off-gov" class="input-control sim-gov-select"></select>
+            </div>
+
+            <div class="field-group">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                <label style="margin: 0;"><span>{{ __('store.sim_appliances') }}</span></label>
+                <button type="button" id="sim-add-appliance" class="btn btn-secondary btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span>{{ __('store.sim_add_appliance') }}</span>
+                </button>
+              </div>
+              <div id="sim-appliances-list" class="sim-appliances-list"></div>
+            </div>
+          </div>
+
+          <!-- Client Info for Devis / WhatsApp -->
+          <div class="form-row-2 sim-client-row">
+            <div class="field-group">
+              <label for="sim-client-name"><span>{{ __('store.sim_client_name') }}</span></label>
+              <input id="sim-client-name" type="text" class="input-control" placeholder="{{ __('store.sim_name_placeholder') }}" />
+            </div>
+            <div class="field-group">
+              <label for="sim-client-phone"><span>{{ __('store.sim_client_phone') }}</span></label>
+              <input id="sim-client-phone" type="tel" class="input-control" placeholder="{{ __('store.sim_phone_placeholder') }}" />
+            </div>
           </div>
         </div>
 
         <div class="estimator-result">
           <span class="badge badge-solar">{{ __('store.est_spec') }}</span>
           <div class="estimator-metrics">
-            <div class="metric-box"><strong id="est-array-kw">5.0 kWc</strong><span>PV</span></div>
-            <div class="metric-box"><strong id="est-panel-count">9</strong><span>550 Wc</span></div>
-            <div class="metric-box"><strong id="est-battery-kwh">20 kWh</strong><span>LiFePO4</span></div>
-            <div class="metric-box"><strong id="est-savings">1 051 {{ __('store.currency') }}</strong><span>/ an</span></div>
+            <div class="metric-box"><strong id="sim-res-kwc">2.3 kWc</strong><span>{{ __('store.sim_kwc_rec') }}</span></div>
+            <div class="metric-box"><strong id="sim-res-energy">3 600 kWh</strong><span id="sim-res-energy-label">{{ __('store.sim_annual_kwh') }}</span></div>
+            <div class="metric-box"><strong id="sim-res-irrad">1 630 kWh</strong><span id="sim-res-irrad-label">{{ __('store.sim_irradiation') }}</span></div>
+            <div class="metric-box"><strong id="sim-res-panels">5</strong><span>{{ __('store.sim_panels') }}</span></div>
           </div>
-          <a href="{{ route('store.index', ['category' => 'photovoltaique']) }}#catalog" class="btn btn-primary" style="width: 100%;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-            </svg>
-            <span>{{ __('store.est_btn') }}</span>
-          </a>
+
+          <div id="sim-calibre-warning" class="sim-warning" hidden>
+            {{ __('store.sim_warn_calibre') }}
+          </div>
+
+          <div class="sim-actions">
+            <a id="sim-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>{{ __('store.sim_whatsapp_btn') }}</span>
+            </a>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <button type="button" id="sim-copy-btn" class="btn btn-secondary btn-sm" style="flex: 1 1 160px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>{{ __('store.sim_devis_btn') }}</span>
+              </button>
+              <a href="{{ route('store.index', ['category' => 'photovoltaique']) }}#catalog" class="btn btn-secondary btn-sm" style="flex: 1;">
+                <span>{{ __('store.est_btn') }}</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -467,27 +537,262 @@
       track.addEventListener('touchend', resume, { passive: true });
     }
 
-    const dailyInput = document.getElementById('daily-kwh');
-    const sunInput = document.getElementById('sun-hours');
-    const backupSelect = document.getElementById('backup-days');
-    const currency = @json(__('store.currency'));
-    if (dailyInput && sunInput && backupSelect) {
-      const updateEst = () => {
-        const d = Number(dailyInput.value);
-        const s = Number(sunInput.value);
-        const b = Number(backupSelect.value);
-        document.getElementById('daily-kwh-value').textContent = `${d} kWh`;
-        document.getElementById('sun-hours-value').textContent = `${s} h`;
-        const kw = (d / (s * 0.8)).toFixed(1);
-        document.getElementById('est-array-kw').textContent = `${kw} kWc`;
-        document.getElementById('est-panel-count').textContent = `${Math.ceil((Number(kw) * 1000) / 550)}`;
-        document.getElementById('est-battery-kwh').textContent = `${Math.ceil((d * b) / 0.85 / 5) * 5} kWh`;
-        document.getElementById('est-savings').textContent = `${new Intl.NumberFormat('fr-FR').format(Math.round(d * 365 * 0.16))} ${currency}`;
+    // Tunisia Solar Simulator (On-Grid & Off-Grid)
+    const governorates = [
+      { id: 'jendouba', ar: 'جندوبة', fr: 'Jendouba', daily: 4.5, annual: 1480 },
+      { id: 'manouba', ar: 'منوبة', fr: 'Manouba', daily: 4.8, annual: 1570 },
+      { id: 'ben_arous', ar: 'بن عروس', fr: 'Ben Arous', daily: 4.9, annual: 1590 },
+      { id: 'beja', ar: 'باجة', fr: 'Béja', daily: 4.5, annual: 1500 },
+      { id: 'tunis', ar: 'تونس', fr: 'Tunis', daily: 4.9, annual: 1580 },
+      { id: 'nabeul', ar: 'نابل', fr: 'Nabeul', daily: 5.0, annual: 1600 },
+      { id: 'bizerte', ar: 'بنزرت', fr: 'Bizerte', daily: 4.6, annual: 1520 },
+      { id: 'ariana', ar: 'أريانة', fr: 'Ariana', daily: 4.9, annual: 1580 },
+      { id: 'zaghouan', ar: 'زغوان', fr: 'Zaghouan', daily: 5.0, annual: 1610 },
+      { id: 'kef', ar: 'الكاف', fr: 'Le Kef', daily: 4.8, annual: 1550 },
+      { id: 'siliana', ar: 'سليانة', fr: 'Siliana', daily: 4.9, annual: 1580 },
+      { id: 'sousse', ar: 'سوسة', fr: 'Sousse', daily: 5.1, annual: 1630 },
+      { id: 'monastir', ar: 'المنستير', fr: 'Monastir', daily: 5.1, annual: 1640 },
+      { id: 'mahdia', ar: 'المهدية', fr: 'Mahdia', daily: 5.2, annual: 1660 },
+      { id: 'kairouan', ar: 'القيروان', fr: 'Kairouan', daily: 5.2, annual: 1670 },
+      { id: 'kasserine', ar: 'القصرين', fr: 'Kasserine', daily: 5.3, annual: 1680 },
+      { id: 'sfax', ar: 'صفاقس', fr: 'Sfax', daily: 5.3, annual: 1690 },
+      { id: 'sidi_bouzid', ar: 'سيدي بوزيد', fr: 'Sidi Bouzid', daily: 5.4, annual: 1720 },
+      { id: 'gabes', ar: 'قابس', fr: 'Gabès', daily: 5.5, annual: 1740 },
+      { id: 'gafsa', ar: 'قفصة', fr: 'Gafsa', daily: 5.6, annual: 1760 },
+      { id: 'medenine', ar: 'مدنين', fr: 'Médenine', daily: 5.7, annual: 1780 },
+      { id: 'tataouine', ar: 'تطاوين', fr: 'Tataouine', daily: 5.8, annual: 1800 },
+      { id: 'tozeur', ar: 'توزر', fr: 'Tozeur', daily: 5.8, annual: 1820 },
+      { id: 'kebili', ar: 'قبلي', fr: 'Kébili', daily: 5.9, annual: 1830 }
+    ];
+
+    const appliancesCatalog = [
+      { id: 'lighting', ar: 'إنارة (60W)', fr: 'Éclairage (60W)', watts: 60 },
+      { id: 'tv', ar: 'تلفاز (80W)', fr: 'TV (80W)', watts: 80 },
+      { id: 'washer', ar: 'غسالة ملابس (1000W)', fr: 'Lave-linge (1000W)', watts: 1000 },
+      { id: 'fridge', ar: 'ثلاجة (150W)', fr: 'Réfrigérateur (150W)', watts: 150 },
+      { id: 'clim9', ar: 'مكيف 9000 BTU (800W)', fr: 'Clim 9000 BTU (800W)', watts: 800 },
+      { id: 'clim12', ar: 'مكيف 12000 BTU (1125W)', fr: 'Clim 12000 BTU (1125W)', watts: 1125 },
+      { id: 'clim18', ar: 'مكيف 18000 BTU (1700W)', fr: 'Clim 18000 BTU (1700W)', watts: 1700 },
+      { id: 'clim24', ar: 'مكيف 24000 BTU (2250W)', fr: 'Clim 24000 BTU (2250W)', watts: 2250 },
+      { id: 'custom', ar: @json(__('store.sim_other_appliance')), fr: @json(__('store.sim_other_appliance')), watts: 0 }
+    ];
+
+    const calibreMaxKw = { '10': 2.2, '16': 3.5, '20': 4.4, '25': 5.5, '32': 6.0, '63': 12.0 };
+    const locale = @json(app()->getLocale());
+    const isFr = locale === 'fr';
+    @php
+      $rawSimWa = preg_replace('/\D+/', '', $storeSettings['simulator_whatsapp'] ?: ($storeSettings['whatsapp'] ?: $storeSettings['phone']));
+      if (strlen($rawSimWa) === 8) {
+          $rawSimWa = '216' . $rawSimWa;
+      }
+    @endphp
+    const storeWa = @json($rawSimWa);
+
+    const tabOnGrid = document.getElementById('sim-tab-ongrid');
+    const tabOffGrid = document.getElementById('sim-tab-offgrid');
+    const panelOnGrid = document.getElementById('sim-panel-ongrid');
+    const panelOffGrid = document.getElementById('sim-panel-offgrid');
+    const ogGov = document.getElementById('sim-og-gov');
+    const offGov = document.getElementById('sim-off-gov');
+    const ogKwh = document.getElementById('sim-og-kwh');
+    const ogPeriod = document.getElementById('sim-og-period');
+    const ogCalibre = document.getElementById('sim-og-calibre');
+    const appList = document.getElementById('sim-appliances-list');
+    const addAppBtn = document.getElementById('sim-add-appliance');
+    const clientName = document.getElementById('sim-client-name');
+    const clientPhone = document.getElementById('sim-client-phone');
+    const resKwc = document.getElementById('sim-res-kwc');
+    const resEnergy = document.getElementById('sim-res-energy');
+    const resEnergyLabel = document.getElementById('sim-res-energy-label');
+    const resIrrad = document.getElementById('sim-res-irrad');
+    const resIrradLabel = document.getElementById('sim-res-irrad-label');
+    const resPanels = document.getElementById('sim-res-panels');
+    const warnBox = document.getElementById('sim-calibre-warning');
+    const waBtn = document.getElementById('sim-whatsapp-btn');
+    const copyBtn = document.getElementById('sim-copy-btn');
+
+    let activeMode = 'ongrid';
+    let lastDevisText = '';
+
+    if (ogGov && offGov && appList) {
+      governorates.forEach((g) => {
+        const label = isFr ? g.fr : g.ar;
+        const opt1 = new Option(label, g.id, false, g.id === 'sousse');
+        const opt2 = new Option(label, g.id, false, g.id === 'sousse');
+        ogGov.add(opt1);
+        offGov.add(opt2);
+      });
+
+      const createApplianceRow = (presetId = 'fridge', qty = 1, hours = 8, customW = 500) => {
+        const row = document.createElement('div');
+        row.className = 'sim-appliance-row';
+
+        const sel = document.createElement('select');
+        sel.className = 'input-control sim-app-type';
+        appliancesCatalog.forEach((a) => {
+          sel.add(new Option(isFr ? a.fr : a.ar, a.id, false, a.id === presetId));
+        });
+
+        const customInput = document.createElement('input');
+        customInput.type = 'number';
+        customInput.min = '10';
+        customInput.step = '10';
+        customInput.value = String(customW);
+        customInput.className = 'input-control sim-app-custom';
+        customInput.placeholder = 'W';
+        customInput.hidden = presetId !== 'custom';
+
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.min = '1';
+        qtyInput.max = '50';
+        qtyInput.value = String(qty);
+        qtyInput.className = 'input-control sim-app-qty';
+        qtyInput.title = @json(__('store.sim_qty'));
+
+        const hrsInput = document.createElement('input');
+        hrsInput.type = 'number';
+        hrsInput.min = '0.5';
+        hrsInput.max = '24';
+        hrsInput.step = '0.5';
+        hrsInput.value = String(hours);
+        hrsInput.className = 'input-control sim-app-hrs';
+        hrsInput.title = @json(__('store.sim_hours'));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-ghost btn-sm sim-app-del';
+        delBtn.innerHTML = '✕';
+        delBtn.style.color = 'var(--status-danger)';
+        delBtn.addEventListener('click', () => {
+          if (appList.children.length > 1) {
+            row.remove();
+            calculate();
+          }
+        });
+
+        sel.addEventListener('change', () => {
+          customInput.hidden = sel.value !== 'custom';
+          calculate();
+        });
+        [customInput, qtyInput, hrsInput].forEach((el) => el.addEventListener('input', () => calculate()));
+
+        row.append(sel, customInput, qtyInput, hrsInput, delBtn);
+        appList.appendChild(row);
       };
-      dailyInput.addEventListener('input', updateEst);
-      sunInput.addEventListener('input', updateEst);
-      backupSelect.addEventListener('change', updateEst);
-      updateEst();
+
+      // Default notebook example (Sousse: 1 Fridge 8h + 1 Lighting 5h + 1 Clim 12000 4h = 6000 Wh -> 2 kWc)
+      createApplianceRow('fridge', 1, 8);
+      createApplianceRow('lighting', 1, 5);
+      createApplianceRow('clim12', 1, 4);
+
+      addAppBtn?.addEventListener('click', () => {
+        createApplianceRow('tv', 1, 4);
+        calculate();
+      });
+
+      const calculate = () => {
+        const fmtNum = (n) => new Intl.NumberFormat('fr-FR').format(n);
+        const nameVal = clientName?.value.trim() || '—';
+        const phoneVal = clientPhone?.value.trim() || '—';
+
+        if (activeMode === 'ongrid') {
+          const gov = governorates.find((g) => g.id === ogGov.value) || governorates[0];
+          const kwh = Math.max(0, Number(ogKwh.value || 0));
+          const mult = Number(ogPeriod.value || 6);
+          const calibre = ogCalibre.value;
+          const annualKwh = kwh * mult;
+          const kwc = annualKwh / gov.annual;
+          const kwcDisplay = (Math.ceil(kwc * 10) / 10).toFixed(1);
+          const maxAllowed = calibreMaxKw[calibre] || 6.0;
+          const overLimit = kwc > maxAllowed || (calibre !== '63' && kwc > 6.0);
+
+          resKwc.textContent = `${kwcDisplay} kWc`;
+          resEnergy.textContent = `${fmtNum(Math.round(annualKwh))} kWh`;
+          resEnergyLabel.textContent = @json(__('store.sim_annual_kwh'));
+          resIrrad.textContent = `${fmtNum(gov.annual)} kWh`;
+          resIrradLabel.textContent = @json(__('store.sim_irradiation'));
+          resPanels.textContent = `${Math.max(1, Math.ceil((Number(kwcDisplay) * 1000) / 550))}`;
+          warnBox.hidden = !overLimit;
+
+          const govName = isFr ? gov.fr : gov.ar;
+          const periodText = ogPeriod.options[ogPeriod.selectedIndex]?.textContent || '';
+          lastDevisText = isFr
+            ? `Bonjour Noves Store,\nDemande de Devis Solaire (On-Grid):\n- Gouvernorat: ${govName}\n- Consommation: ${kwh} kWh (${periodText}) => ${Math.round(annualKwh)} kWh/an\n- Calibre STEG: ${calibre}A\n- Puissance estimée: ${kwcDisplay} kWc\n- Nom: ${nameVal}\n- Téléphone: ${phoneVal}`
+            : `مرحباً Noves Store،\nطلب عرض سعر منظومة شمسية (On-Grid):\n- الولاية: ${govName}\n- الاستهلاك: ${kwh} kWh (${periodText}) => ${Math.round(annualKwh)} kWh/سنة\n- عيار العداد STEG: ${calibre}A\n- القدرة المقترحة: ${kwcDisplay} kWc\n- الاسم: ${nameVal}\n- الهاتف: ${phoneVal}`;
+        } else {
+          const gov = governorates.find((g) => g.id === offGov.value) || governorates[0];
+          let totalWh = 0;
+          const lines = [];
+
+          appList.querySelectorAll('.sim-appliance-row').forEach((row) => {
+            const typeId = row.querySelector('.sim-app-type')?.value;
+            const customW = Number(row.querySelector('.sim-app-custom')?.value || 0);
+            const qty = Math.max(0, Number(row.querySelector('.sim-app-qty')?.value || 0));
+            const hrs = Math.max(0, Number(row.querySelector('.sim-app-hrs')?.value || 0));
+            const item = appliancesCatalog.find((a) => a.id === typeId);
+            const watts = typeId === 'custom' ? customW : (item?.watts || 0);
+            const wh = watts * qty * hrs;
+            totalWh += wh;
+            const label = typeId === 'custom' ? `${watts}W` : (isFr ? item.fr : item.ar);
+            if (qty > 0 && hrs > 0) {
+              lines.push(`  • ${qty}× ${label} (${hrs}h = ${fmtNum(Math.round(wh))} Wh)`);
+            }
+          });
+
+          const rawKwc = totalWh / (1000 * gov.daily * 0.70);
+          const roundedKwc = Math.max(0.5, Math.ceil(rawKwc * 2) / 2);
+
+          resKwc.textContent = `${roundedKwc} kWc`;
+          resEnergy.textContent = `${fmtNum(Math.round(totalWh))} Wh`;
+          resEnergyLabel.textContent = @json(__('store.sim_daily_wh'));
+          resIrrad.textContent = `${gov.daily} h`;
+          resIrradLabel.textContent = @json(__('store.sim_irradiation'));
+          resPanels.textContent = `${Math.max(1, Math.ceil((roundedKwc * 1000) / 550))}`;
+          warnBox.hidden = true;
+
+          const govName = isFr ? gov.fr : gov.ar;
+          lastDevisText = isFr
+            ? `Bonjour Noves Store,\nDemande de Devis Solaire (Off-Grid):\n- Gouvernorat: ${govName} (${gov.daily} h)\n- Appareils:\n${lines.join('\n')}\n- Total journalier: ${fmtNum(Math.round(totalWh))} Wh\n- Puissance recommandée: ${roundedKwc} kWc\n- Nom: ${nameVal}\n- Téléphone: ${phoneVal}`
+            : `مرحباً Noves Store،\nطلب عرض سعر منظومة شمسية (Off-Grid):\n- الولاية: ${govName} (${gov.daily} ساعة ذروة)\n- قائمة الأجهزة:\n${lines.join('\n')}\n- الإجمالي اليومي: ${fmtNum(Math.round(totalWh))} Wh\n- القدرة المقترحة: ${roundedKwc} kWc\n- الاسم: ${nameVal}\n- الهاتف: ${phoneVal}`;
+        }
+
+        if (waBtn) {
+          waBtn.href = `https://wa.me/${storeWa}?text=${encodeURIComponent(lastDevisText)}`;
+        }
+      };
+
+      const switchMode = (mode) => {
+        activeMode = mode;
+        tabOnGrid?.classList.toggle('is-active', mode === 'ongrid');
+        tabOffGrid?.classList.toggle('is-active', mode === 'offgrid');
+        tabOnGrid?.setAttribute('aria-selected', String(mode === 'ongrid'));
+        tabOffGrid?.setAttribute('aria-selected', String(mode === 'offgrid'));
+        if (panelOnGrid) panelOnGrid.hidden = mode !== 'ongrid';
+        if (panelOffGrid) panelOffGrid.hidden = mode !== 'offgrid';
+        calculate();
+      };
+
+      tabOnGrid?.addEventListener('click', () => switchMode('ongrid'));
+      tabOffGrid?.addEventListener('click', () => switchMode('offgrid'));
+      [ogGov, ogKwh, ogPeriod, ogCalibre, offGov, clientName, clientPhone].forEach((el) => {
+        el?.addEventListener('input', calculate);
+        el?.addEventListener('change', calculate);
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(lastDevisText);
+          const toast = document.getElementById('toast');
+          if (toast) {
+            toast.textContent = @json(__('store.sim_devis_copied'));
+            toast.classList.add('is-visible');
+            setTimeout(() => toast.classList.remove('is-visible'), 2500);
+          }
+        } catch (e) {}
+      });
+
+      calculate();
     }
 
     // Landing Scroll-Reveal Animations

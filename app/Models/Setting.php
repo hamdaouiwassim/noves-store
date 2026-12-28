@@ -17,6 +17,7 @@ class Setting extends Model
             'email' => 'contact@noves-engineering.com',
             'phone' => '+216 71 000 000',
             'whatsapp' => '+216 20 000 000',
+            'simulator_whatsapp' => '+216 92 045 389',
             'address' => 'تونس العاصمة، الجمهورية التونسية',
             'working_hours' => 'الإثنين – الجمعة · 08:00–18:00',
             'website_url' => 'www.noves-engineering.com',
