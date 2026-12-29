@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -33,6 +33,9 @@
     .admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 600px; }
     .admin-table th, .admin-table td { padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--border-subtle); text-align: start; vertical-align: middle; }
     .admin-table th { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+    .admin-shell input[type="number"] { direction: rtl; text-align: right; unicode-bidi: plaintext; }
+    .admin-shell input[type="tel"],
+    .admin-shell input[dir="ltr"] { direction: ltr; text-align: right; unicode-bidi: isolate; }
   </style>
 </head>
 <body>

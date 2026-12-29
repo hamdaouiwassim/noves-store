@@ -31,18 +31,18 @@
         </div>
         <div class="field-group">
           <label for="phone">رقم الهاتف *</label>
-          <input id="phone" name="phone" type="text" required value="{{ old('phone', $settings['phone']) }}" class="input-control" />
+          <input id="phone" name="phone" type="tel" dir="ltr" required value="{{ old('phone', $settings['phone']) }}" class="input-control" />
         </div>
       </div>
 
       <div class="form-row-2">
         <div class="field-group">
           <label for="whatsapp">رقم واتساب</label>
-          <input id="whatsapp" name="whatsapp" type="text" value="{{ old('whatsapp', $settings['whatsapp']) }}" class="input-control" />
+          <input id="whatsapp" name="whatsapp" type="tel" dir="ltr" value="{{ old('whatsapp', $settings['whatsapp']) }}" class="input-control" />
         </div>
         <div class="field-group">
           <label for="simulator_whatsapp">رقم واتساب محاكي الطاقة (Devis)</label>
-          <input id="simulator_whatsapp" name="simulator_whatsapp" type="text" value="{{ old('simulator_whatsapp', $settings['simulator_whatsapp']) }}" class="input-control" placeholder="+216 92 045 389" />
+          <input id="simulator_whatsapp" name="simulator_whatsapp" type="tel" dir="ltr" value="{{ old('simulator_whatsapp', $settings['simulator_whatsapp']) }}" class="input-control" placeholder="+216 92 045 389" />
         </div>
       </div>
 
