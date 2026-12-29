@@ -651,8 +651,7 @@
       { id: 'clim9', ar: 'مكيف 9000 BTU (800W)', fr: 'Clim 9000 BTU (800W)', watts: 800 },
       { id: 'clim12', ar: 'مكيف 12000 BTU (1125W)', fr: 'Clim 12000 BTU (1125W)', watts: 1125 },
       { id: 'clim18', ar: 'مكيف 18000 BTU (1700W)', fr: 'Clim 18000 BTU (1700W)', watts: 1700 },
-      { id: 'clim24', ar: 'مكيف 24000 BTU (2250W)', fr: 'Clim 24000 BTU (2250W)', watts: 2250 },
-      { id: 'custom', ar: @json(__('store.sim_other_appliance')), fr: @json(__('store.sim_other_appliance')), watts: 0 }
+      { id: 'clim24', ar: 'مكيف 24000 BTU (2250W)', fr: 'Clim 24000 BTU (2250W)', watts: 2250 }
     ];
 
     const calibreMaxKw = { '10': 2.2, '16': 3.5, '20': 4.4, '25': 5.5, '32': 6.0, '63': 12.0 };
@@ -716,7 +715,6 @@
       errStep2OnGrid: @json(__('store.sim_step2_err_ongrid')),
       errStep2OffGrid: @json(__('store.sim_step2_err_offgrid')),
       applianceLabel: @json(__('store.sim_appliance')),
-      customWLabel: @json(__('store.sim_custom_watts')),
       qtyLabel: @json(__('store.sim_qty')),
       hrsLabel: @json(__('store.sim_hours')),
       whDayLabel: @json(__('store.sim_wh_day')),
@@ -749,11 +747,10 @@
         let validRows = 0;
         appList?.querySelectorAll('.sim-appliance-row').forEach((row) => {
           const typeId = row.querySelector('.sim-app-type')?.value;
-          const customW = Number(row.querySelector('.sim-app-custom')?.value || 0);
           const qty = Number(row.querySelector('.sim-app-qty')?.value || 0);
           const hrs = Number(row.querySelector('.sim-app-hrs')?.value || 0);
           const item = appliancesCatalog.find((a) => a.id === typeId);
-          const watts = typeId === 'custom' ? customW : (item?.watts || 0);
+          const watts = item?.watts || 0;
           if (watts > 0 && qty > 0 && hrs > 0) validRows++;
         });
         if (validRows === 0) {
@@ -807,7 +804,7 @@
         return wrap;
       };
 
-      const createApplianceRow = (presetId = 'fridge', qty = 1, hours = 8, customW = 500) => {
+      const createApplianceRow = (presetId = 'fridge', qty = 1, hours = 8) => {
         const row = document.createElement('div');
         row.className = 'sim-appliance-row';
 
@@ -816,14 +813,6 @@
         appliancesCatalog.forEach((a) => {
           sel.add(new Option(isFr ? a.fr : a.ar, a.id, false, a.id === presetId));
         });
-
-        const customInput = document.createElement('input');
-        customInput.type = 'number';
-        customInput.min = '10';
-        customInput.step = '10';
-        customInput.value = String(customW);
-        customInput.className = 'input-control sim-app-custom';
-        customInput.placeholder = 'W';
 
         const qtyInput = document.createElement('input');
         qtyInput.type = 'number';
@@ -841,8 +830,6 @@
         hrsInput.className = 'input-control sim-app-hrs';
 
         const typeWrap = createFieldWrap(i18n.applianceLabel, sel, 'sim-cell-type');
-        const customWrap = createFieldWrap(i18n.customWLabel, customInput, 'sim-cell-custom');
-        customWrap.hidden = presetId !== 'custom';
         const qtyWrap = createFieldWrap(i18n.qtyLabel, qtyInput, 'sim-cell-qty');
         const hrsWrap = createFieldWrap(i18n.hrsLabel, hrsInput, 'sim-cell-hrs');
 
@@ -869,13 +856,10 @@
           }
         });
 
-        sel.addEventListener('change', () => {
-          customWrap.hidden = sel.value !== 'custom';
-          calculate();
-        });
-        [customInput, qtyInput, hrsInput].forEach((el) => el.addEventListener('input', () => calculate()));
+        sel.addEventListener('change', () => calculate());
+        [qtyInput, hrsInput].forEach((el) => el.addEventListener('input', () => calculate()));
 
-        row.append(typeWrap, customWrap, qtyWrap, hrsWrap, whWrap, delBtn);
+        row.append(typeWrap, qtyWrap, hrsWrap, whWrap, delBtn);
         appList.appendChild(row);
       };
 
@@ -949,16 +933,15 @@
 
           appList.querySelectorAll('.sim-appliance-row').forEach((row) => {
             const typeId = row.querySelector('.sim-app-type')?.value;
-            const customW = Number(row.querySelector('.sim-app-custom')?.value || 0);
             const qty = Math.max(0, Number(row.querySelector('.sim-app-qty')?.value || 0));
             const hrs = Math.max(0, Number(row.querySelector('.sim-app-hrs')?.value || 0));
             const item = appliancesCatalog.find((a) => a.id === typeId);
-            const watts = typeId === 'custom' ? customW : (item?.watts || 0);
+            const watts = item?.watts || 0;
             const wh = watts * qty * hrs;
             totalWh += wh;
             const whBadge = row.querySelector('.sim-app-wh');
             if (whBadge) whBadge.textContent = `${fmtNum(Math.round(wh))} Wh`;
-            const label = typeId === 'custom' ? `${watts}W` : (isFr ? item.fr : item.ar);
+            const label = isFr ? item.fr : item.ar;
             if (watts > 0 && qty > 0 && hrs > 0) {
               lines.push(`  • ${qty}× ${label} (${hrs}h = ${fmtNum(Math.round(wh))} Wh)`);
             }

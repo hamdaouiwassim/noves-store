@@ -1425,7 +1425,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px;
   grid-template-areas:
     "type type del"
-    "custom custom custom"
     "qty hrs hrs"
     "wh wh wh";
   gap: 0.6rem;
@@ -1461,7 +1460,6 @@
 }
 
 .sim-cell-type { grid-area: type; }
-.sim-cell-custom { grid-area: custom; }
 .sim-cell-qty { grid-area: qty; }
 .sim-cell-hrs { grid-area: hrs; }
 .sim-cell-wh {
@@ -1509,30 +1507,12 @@
   align-self: end;
 }
 
-.sim-appliance-row:not(:has(.sim-cell-custom:not([hidden]))) {
-  grid-template-areas:
-    "type type del"
-    "qty hrs hrs"
-    "wh wh wh";
-}
-
 @media (min-width: 560px) {
   .sim-appliance-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto 38px;
     grid-template-areas:
       "type type type del"
       "qty hrs wh wh";
-  }
-  .sim-appliance-row:not(:has(.sim-cell-custom:not([hidden]))) {
-    grid-template-areas:
-      "type type type del"
-      "qty hrs wh wh";
-  }
-  .sim-appliance-row:has(.sim-cell-custom:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto 38px;
-    grid-template-areas:
-      "type type type type del"
-      "custom qty hrs wh wh";
   }
 }
 
